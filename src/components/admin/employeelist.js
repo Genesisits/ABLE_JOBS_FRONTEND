@@ -3,8 +3,6 @@ import Layout from "../sidenav/Layout";
 import Paper from "@mui/material/Paper";
 import { ADIMN_EMPLOYEE_LIST } from "../../endpoints";
 import { useState, useEffect } from "react";
-import Aadhar from "../../images/aadharcard.png";
-import Pancard from "../../images/pancard.webp";
 import Resume from "../../images/resume.png";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -14,10 +12,6 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import CircularProgress from "@mui/material/CircularProgress";
 import TableRow from "@mui/material/TableRow";
-import Button from "@mui/material/Button";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import EditIcon from "@mui/icons-material/Edit";
-import Switch from "@mui/material/Switch";
 import axios from "axios";
 
 const columns = [
@@ -36,19 +30,10 @@ export default function Trainers() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [rows, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedJob, setSelectedJob] = useState(null);
-  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedJobCode, setSelectedJobCode] = useState(null);
 
   useEffect(() => {
     // Fetch job data from API
     setLoading(true);
-    const config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
     axios.get(`${ADIMN_EMPLOYEE_LIST}`).then((response) => {
       setData(response.data);
     }).catch((error) => {
@@ -64,53 +49,6 @@ export default function Trainers() {
     setPage(0);
   };
 
-  const handleActive = (row) => {
-    const updatedStatus = !row.activation_status;
-    let config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
-    setData((prevRows) =>
-      prevRows.map((item) =>
-        item.code === row.code
-          ? { ...item, activation_status: updatedStatus }
-          : item
-      )
-    );
-
-    // axios
-    //   .put(
-    //     `${ACTIVATE_JOB}${row.code}/`,
-    //     { activation_status: updatedStatus },
-    //     config
-    //   )
-    //   .then((response) => {
-    //     console.log(response);
-    //   });
-  };
-
-  const openPostJobModal = () => {
-    setSelectedJob(null);
-    setIsPostJobOpen(true);
-  };
-  const closePostJobModal = () => {
-    setSelectedJob(null);
-    setIsPostJobOpen(false);
-  };
-  const handleOpenDialog = (jobCode) => {
-    setSelectedJobCode(jobCode);
-    setIsDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    setIsDialogOpen(false);
-  };
-
-  const openEditJobModal = (job) => {
-    setSelectedJob(job);
-    setIsPostJobOpen(true);
-  };
 
   return (
     <div>
@@ -161,7 +99,7 @@ export default function Trainers() {
                                 <button type="button" className="ajh-text-btn" onClick={(e) => window.open(row.resume)}>
                                     <img
                                       src={Resume}
-                                      
+                                      alt="Resume"
                                     /> Resume</button>
                               </div>
                             </TableCell>

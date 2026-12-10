@@ -150,17 +150,6 @@ export default function Header() {
     '/about'
   ];
 
-  const isLandingProfile = [
-    '/',
-    '/alljobs',
-    '/jobs',
-    '/shortlisted',
-    '/findajob',
-    '/applied',
-    '/shortlist',
-    '/onboard'
-  ];
-
   const showAuthLinks =
     isLandingOrRelevantPage.includes(location.pathname) &&
     !userRole &&

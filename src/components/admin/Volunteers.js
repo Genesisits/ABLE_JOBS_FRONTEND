@@ -1,12 +1,7 @@
 import * as React from "react";
 import Layout from "../sidenav/Layout";
 import Paper from "@mui/material/Paper";
-import {
-  GET_JOB,
-  ACTIVATE_JOB,
-  GET_JOB_EMPLOYEE,
-  VOLUNTEERS_LIST,
-} from "../../endpoints";
+import { VOLUNTEERS_LIST } from "../../endpoints";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useState, useEffect } from "react";
 import Aadhar from "../../images/aadharcard.png";
@@ -19,10 +14,6 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import Button from "@mui/material/Button";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import EditIcon from "@mui/icons-material/Edit";
-import Switch from "@mui/material/Switch";
 import axios from "axios";
 import useDocumentViewer from "./DocumentViewer";
 
@@ -41,18 +32,9 @@ export default function Volunteers() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false)
   const [rows, setData] = useState([]);
-  const [selectedJob, setSelectedJob] = useState(null);
-  const [isPostJobOpen, setIsPostJobOpen] = useState(false);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedJobCode, setSelectedJobCode] = useState(null);
 
   useEffect(() => {
     setLoading(true)
-    const config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
     axios.get(`${VOLUNTEERS_LIST}`).then((response) => {
       setData(response.data);
     }).catch((error) => {
@@ -66,32 +48,6 @@ export default function Volunteers() {
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
-  };
-
-  const handleActive = (row) => {
-    const updatedStatus = !row.activation_status;
-    let config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
-    setData((prevRows) =>
-      prevRows.map((item) =>
-        item.code === row.code
-          ? { ...item, activation_status: updatedStatus }
-          : item
-      )
-    );
-
-    axios
-      .put(
-        `${ACTIVATE_JOB}${row.code}/`,
-        { activation_status: updatedStatus },
-        config
-      )
-      .then((response) => {
-        console.log(response);
-      });
   };
 
   return (
@@ -139,21 +95,21 @@ export default function Volunteers() {
                                 <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}>
                                     <img
                                       src={Aadhar}
-                                      
+                                      alt="Aadhaar card"
                                     /> Aadhar</button>
 
                                 {/* Tooltip for Pan image */}
                                 <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.pan_card, "PAN Card")}>
                                     <img
                                       src={Pancard}
-                                      
+                                      alt="PAN card"
                                     /> Pan</button>
 
                                 {/* Tooltip for Resume image */}
                                 <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.resume, "Resume")}>
                                     <img
                                       src={Resume}
-                                      
+                                      alt="Resume"
                                     /> Resume</button>
                               </div>
                             </TableCell>

@@ -16,8 +16,6 @@ import {
 } from "@mui/material";
 import Switch from "@mui/material/Switch";
 import CloseIcon from "@mui/icons-material/Close";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import axios from "axios";
 import { ONBOARD_CANDIDATE, ONBOARDED_LIST } from "../../endpoints"; // Correct endpoint import
 
@@ -27,12 +25,9 @@ const Transition = React.forwardRef(function Transition(props, ref) {
 
 export default function OnboardCandidates({ open, onClose, selectedRow }) {
   const [appliedCandidates, setAppliedCandidates] = useState([]);
-  const [selectedJob, setSelectedJob] = useState(null);
-  const [loading, setLoading] = useState(false)
 
   // Fetch applied candidates whenever jobCode changes
   useEffect(() => {
-    setLoading(true)
     if (open && selectedRow) {
       axios
         .get(`${ONBOARDED_LIST}${selectedRow.code}`)
@@ -41,8 +36,6 @@ export default function OnboardCandidates({ open, onClose, selectedRow }) {
         })
         .catch((error) => {
           console.error("Error fetching candidates:", error);
-        }).finally(()=> {
-          setLoading(false)
         })
     }
   }, [open, selectedRow]);
@@ -64,12 +57,6 @@ export default function OnboardCandidates({ open, onClose, selectedRow }) {
     setAppliedCandidates(updatedCandidates);
 
     // Now make the API call to update the backend
-    let config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
-
     axios
       .put(`${ONBOARD_CANDIDATE}${row.application_code}/`)
       .then((response) => {
@@ -93,18 +80,6 @@ export default function OnboardCandidates({ open, onClose, selectedRow }) {
   const handleCloseDialog = () => {
     onClose();
     setAppliedCandidates([]);
-    setSelectedJob(null);
-  };
-
-  const handleOpenFile = (fileUrl, type) => {
-    if (type === "pdf") {
-      window.open(fileUrl, "_blank");
-    } else if (type === "video") {
-      const videoWindow = window.open("", "_blank");
-      videoWindow.document.write(
-        `<video controls src="${fileUrl}" style="width: 100%; height: auto;"></video>`
-      );
-    }
   };
 
   return (

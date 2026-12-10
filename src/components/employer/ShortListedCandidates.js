@@ -11,7 +11,7 @@ import VideoResumePlayerDialog from "./VideoResumePlayerDialog";
 import PdfResumeViewerDialog from "./PdfResumeViewerDialog";
 import PurpleDialog from "../Employee/PurpleDialog";
 import "./shortlistedcandidates.css";
-import { ONBOARD_CANDIDATE, SHORTLIST_CANDIDATES, SHORTLIST_ONBOARD } from "../../endpoints"; // Correct endpoint import
+import { ONBOARD_CANDIDATE, SHORTLIST_ONBOARD } from "../../endpoints"; // Correct endpoint import
 
 const initials = (name) =>
   (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -19,7 +19,6 @@ const initials = (name) =>
 export default function ShortListedCandidates({ open, onClose, jobCode }) {
   const [loading, setLoading] = useState(false)
   const [appliedCandidates, setAppliedCandidates] = useState([]);
-  const [selectedJob, setSelectedJob] = useState(null);
   const [player, setPlayer] = useState({ open: false, url: null, name: "" });
   const [pdf, setPdf] = useState({ open: false, url: null, name: "" });
 
@@ -58,12 +57,6 @@ export default function ShortListedCandidates({ open, onClose, jobCode }) {
     setAppliedCandidates(updatedCandidates);
 
 
-    let config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
-
     axios
       .put(`${ONBOARD_CANDIDATE}${row.application_code}/`)
       .then((response) => {
@@ -88,7 +81,6 @@ export default function ShortListedCandidates({ open, onClose, jobCode }) {
   const handleCloseDialog = () => {
     onClose();
     setAppliedCandidates([]);
-    setSelectedJob(null);
   };
 
   const handleOpenPdf = (candidate) =>

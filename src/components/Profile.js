@@ -12,7 +12,6 @@ import {
   TextField,
   Grid,
   CircularProgress,
-  IconButton,
   FormControlLabel,
   Typography,
   Checkbox,
@@ -25,7 +24,6 @@ import {
   PROFILE_UPDATE_IMAGE,
 } from "../endpoints";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
-import { CheckBox } from "@mui/icons-material";
 import {
   EMPLOYEE_FIELDS,
   EMPLOYER_FIELDS,
@@ -64,39 +62,6 @@ const sectionTitleSx = {
   borderBottom: "1px solid #e3e6f2",
   pb: 0.5,
   mt: 1,
-};
-const snackbarStyles = {
-  position: "fixed",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  zIndex: 1400,
-};
-const fieldLabels = {
-  first_name: "First Name",
-  last_name: "Last Name",
-  mobile_number: "Mobile Number",
-  skills: "Skills",
-  address: "Address",
-  company_name: "Company Name",
-  location: "Location",
-  email: "Email",
-  company_contact: "Company Contact",
-  industry: "Industry",
-  company_website: "Company Website",
-  head_first_name: "Head First Name",
-  head_last_name: "Head Last Name",
-  head_email: "Head Email",
-  head_contact: "Head Contact",
-  head_designation: "Head Designation",
-  linkedinlink: "LinkedIn Link",
-  country: "Country",
-  state: "State",
-  availability_of_work: "Availability of Work",
-  disability: "Disability",
-  job_experiences: "Job Experiences",
-  languages_known: "Languages Known",
-  willing_to_relocate: "Willing to Relocate",
 };
 
 /* ---- Trainer / Volunteer: what the card shows and what the edit dialog asks ---- */

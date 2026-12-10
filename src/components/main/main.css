@@ -1336,3 +1336,12 @@ background-color: rgb(19, 19, 141);
   font-weight: 600; font-size: 14px; cursor: pointer;
 }
 .home button.category-clear:hover { background: #e3ecff; }
+
+/* these were <a> elements; now real <button>s, so inherit the page font */
+.home button.btn-gold,
+.home button.btn-search,
+.home button.category-card {
+  font-family: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}

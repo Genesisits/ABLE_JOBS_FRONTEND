@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import "./registeras.css";
-import { useNavigate } from "react-router-dom";
 import Employerregister from "./Employerregister";
 import Employeeregister from "./Register";
 import Trainer from "./Trainer";
@@ -8,7 +7,6 @@ import Volunteer from "./Volunteer";
 import regas from "../images/registeras.jpeg";
 
 function Registeras() {
-  const navigate = useNavigate();
   const [openEmployerModal, setOpenEmployerModal] = useState(false);
   const [openEmployeeModal, setOpenEmployeeModal] = useState(false);
   const [openTrainerModal, setOpenTrainerModal] = useState(false);

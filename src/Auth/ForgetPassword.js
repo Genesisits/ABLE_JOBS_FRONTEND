@@ -3,14 +3,8 @@ import "./forgetpassword.css";
 import mail from "../images/forgetPassword.jpg";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
-import {
-  Grid,
-  Box,
-  TextField,
-  Button,
-} from "@mui/material";
+import { Grid } from "@mui/material";
 import { CircularProgress } from "@mui/material"; // Import CircularProgress
-import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FORGOT_PASSWORD } from '../endpoints';
 import { CenterPopup } from '../components/notify/Notify';
@@ -89,10 +83,10 @@ function ForgetPassword() {
               </div>
             </Grid>
             <Grid item xs={12}>
-              <a type="submit" disabled={loading}>
+              <button type="submit" disabled={loading}>
                 Send Link
                 <FontAwesomeIcon icon={faEnvelope} style={{ marginLeft: '8px', color: 'white' }} />
-              </a>
+              </button>
             </Grid>
           </Grid>
         </form>

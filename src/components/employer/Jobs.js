@@ -1,6 +1,6 @@
 import * as React from "react";
 import Layout from "../sidenav/Layout";
-import { GET_JOB, ACTIVATE_JOB, GET_JOB_EMPLOYEE, APPLIED_CANDIDATES } from "../../endpoints";
+import { ACTIVATE_JOB, GET_JOB_EMPLOYEE, APPLIED_CANDIDATES } from "../../endpoints";
 import "./jobs-panel.css";
 import { useState, useEffect } from "react";
 import TablePagination from "@mui/material/TablePagination";

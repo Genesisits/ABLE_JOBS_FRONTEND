@@ -351,13 +351,15 @@
   border-color: #1b4fd8;
   box-shadow: 0 0 0 3px rgba(27, 79, 216, 0.15);
 }
-.react-datepicker.reg-cal a.reg-cal-nav {
+.react-datepicker.reg-cal button.reg-cal-nav {
   display: grid;
   box-sizing: border-box;
   margin: 0;
   line-height: 1;
   text-decoration: none;
   user-select: none;
+  appearance: none;
+  font: inherit;
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
@@ -370,9 +372,9 @@
   border-radius: 50%;
   transition: background 0.2s, color 0.2s;
 }
-.react-datepicker.reg-cal a.reg-cal-nav:hover:not(.is-disabled) { color: #fff; background: #0b2a6f; }
-.react-datepicker.reg-cal a.reg-cal-nav.is-disabled { color: #c3cbe0; cursor: default; pointer-events: none; }
-.react-datepicker.reg-cal a.reg-cal-nav:focus-visible { outline: 2px solid #f5a623; outline-offset: 2px; }
+.react-datepicker.reg-cal button.reg-cal-nav:hover:not(.is-disabled) { color: #fff; background: #0b2a6f; }
+.react-datepicker.reg-cal button.reg-cal-nav.is-disabled { color: #c3cbe0; cursor: default; pointer-events: none; }
+.react-datepicker.reg-cal button.reg-cal-nav:focus-visible { outline: 2px solid #f5a623; outline-offset: 2px; }
 
 /* weekday row + day cells */
 .reg-cal .react-datepicker__day-names { margin: 0; padding-top: 4px; border-top: 1px solid #edf1fa; }

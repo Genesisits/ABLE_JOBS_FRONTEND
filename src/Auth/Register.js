@@ -122,11 +122,6 @@ const disabilities = [
   { value: "Others", name: "Others" },
 ];
 
-const skillOptions = [
-  "React", "HTML", "CSS", "JavaScript", ".NET", "Java", "Python", "Angular",
-  "Vue.js", "Ruby", "PHP", "C++", "C#", "Node.js",
-];
-
 /* Specialization choices for every education level.  "Other" opens a text box. */
 const OTHER = "Other";
 const SPECIALIZATIONS = {

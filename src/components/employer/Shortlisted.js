@@ -1,7 +1,7 @@
 import * as React from "react";
 import Layout from "../sidenav/Layout";
 import Paper from "@mui/material/Paper";
-import { GET_JOB,ACTIVATE_JOB, SHORTLIST_APPLICATIONS } from "../../endpoints";
+import { SHORTLIST_APPLICATIONS } from "../../endpoints";
 import { useState, useEffect } from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -10,15 +10,11 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import Button from "@mui/material/Button";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import EditIcon from "@mui/icons-material/Edit";
-import Switch from "@mui/material/Switch";
 import axios from "axios";
 import "./jobs.css";
 import { USE_DEMO_DATA, DEMO_JOBS } from "./demoData";
 import Postajob from "./postajob"; // Import the Postajob component
-import AppliedCandidatesDialog from "./Appliedcandidates"; 
 import ShortListedCandidates from "./ShortListedCandidates";
 import { CircularProgress } from "@mui/material";
 
@@ -67,29 +63,6 @@ export default function Shortlisted() {
     setPage(0);
   };
 
-  const handleActive = (row) => {
-    const updatedStatus = !row.activation_status;
-    let config = {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-      },
-    };
-    setData((prevRows) => 
-      prevRows.map((item) =>
-        item.code === row.code ? { ...item, activation_status: updatedStatus } : item
-      ));
-  
-    axios
-      .put(`${ACTIVATE_JOB}${row.code}/`,{ activation_status: updatedStatus },config)
-      .then((response) => {
-        console.log(response)
-      });
-  };
-
-  const openPostJobModal = () => {
-    setSelectedJob(null); 
-    setIsPostJobOpen(true); 
-  };
   const closePostJobModal = () => {
     setSelectedJob(null); 
     setIsPostJobOpen(false); 
@@ -102,11 +75,6 @@ export default function Shortlisted() {
   const handleCloseDialog = () => {
     setIsDialogOpen(false); 
   };
-
-  const openEditJobModal = (job) => {
-    setSelectedJob(job); 
-    setIsPostJobOpen(true);
-  }
 
   return (
     <div>

@@ -276,17 +276,6 @@ const DateInput = forwardRef(function DateInput(
   );
 });
 
-/* <a> based nav controls: no href, so handle click + keyboard ourselves */
-const navClick = (e, fn, disabled) => {
-  e.preventDefault();
-  if (!disabled) fn();
-};
-const navKey = (e, fn, disabled) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    if (!disabled) fn();
-  }
-};
 
 function CalendarHeader({ date, changeYear, changeMonth, decreaseMonth, increaseMonth, prevMonthButtonDisabled, nextMonthButtonDisabled, minDate, maxDate, minYear, maxYear }) {
   const viewYear = date.getFullYear();
@@ -307,17 +296,15 @@ function CalendarHeader({ date, changeYear, changeMonth, decreaseMonth, increase
 
   return (
     <div className="reg-cal-head">
-      <a
-        role="button"
-        tabIndex={prevMonthButtonDisabled ? -1 : 0}
+      <button
+        type="button"
         className={`reg-cal-nav${prevMonthButtonDisabled ? " is-disabled" : ""}`}
         aria-label="Previous month"
-        aria-disabled={!!prevMonthButtonDisabled}
-        onClick={(e) => navClick(e, decreaseMonth, prevMonthButtonDisabled)}
-        onKeyDown={(e) => navKey(e, decreaseMonth, prevMonthButtonDisabled)}
+        disabled={!!prevMonthButtonDisabled}
+        onClick={decreaseMonth}
       >
         <ChevronLeftRoundedIcon />
-      </a>
+      </button>
       <div className="reg-cal-selects">
         <select aria-label="Month" value={date.getMonth()} onChange={(e) => changeMonth(+e.target.value)}>
           {MONTHS.map((m, i) => (
@@ -330,17 +317,15 @@ function CalendarHeader({ date, changeYear, changeMonth, decreaseMonth, increase
           ))}
         </select>
       </div>
-      <a
-        role="button"
-        tabIndex={nextMonthButtonDisabled ? -1 : 0}
+      <button
+        type="button"
         className={`reg-cal-nav${nextMonthButtonDisabled ? " is-disabled" : ""}`}
         aria-label="Next month"
-        aria-disabled={!!nextMonthButtonDisabled}
-        onClick={(e) => navClick(e, increaseMonth, nextMonthButtonDisabled)}
-        onKeyDown={(e) => navKey(e, increaseMonth, nextMonthButtonDisabled)}
+        disabled={!!nextMonthButtonDisabled}
+        onClick={increaseMonth}
       >
         <ChevronRightRoundedIcon />
-      </a>
+      </button>
     </div>
   );
 }

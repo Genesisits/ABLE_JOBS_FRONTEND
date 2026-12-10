@@ -62,7 +62,7 @@ function DetailRow({ icon, label, children }) {
 
 function Findjob({ closeModal }) {
   const [rows, setData] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery] = useState("");
   const [companyQuery, setCompanyQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [, setUniqueCompanies] = useState([]);

@@ -16,7 +16,6 @@ export default function AddEvent() {
  
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedEventType, setSelectedEventType] = useState('');
-  const [selectedOption, setSelectedOption] = useState("Events");
   const [decorationData, setDecorationData] = useState([]);
   const [chairsData, setChairsData] = useState([]);
   const [food, setFood] = useState([]);

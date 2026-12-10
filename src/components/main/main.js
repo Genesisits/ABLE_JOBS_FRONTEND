@@ -1,33 +1,16 @@
-import React, { useEffect, useState, useRef, useContext } from "react";
-import { Link, useNavigate, useNavigation } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./main.css";
 import "./jobboard.css";
 import JobDetails from "./JobDetails";
-import one from "../../images/main.png";
-import DescriptionIcon from "@mui/icons-material/Description";
-import two from "../../images/h2.jpg";
-import Paper from "@mui/material/Paper";
-import three from "../../images/h3.jfif";
-import four from "../../images/h4.JPG";
-import { styled } from "@mui/material/styles";
 import axios from "axios";
-import bridge1 from "../../images/d1.jpg";
-import Chip from "@mui/material/Chip";
 import { GET_JOB } from "../../endpoints";
-import bridge2 from "../../images/d2.jpg";
-import bridge3 from "../../images/d6.jpg";
-import bridge4 from "../../images/d3.JPG";
-import bridge5 from "../../images/d4.jpg";
-import bridge6 from "../../images/d5.jpg";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-import { Button, InputLabel, Grid, Modal, Typography, IconButton } from "@mui/material";
+import { IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import SchoolIcon from "@mui/icons-material/School";
-import Box from "@mui/material/Box";
-import Footer from "../footer/footer";
-import BackGround from "../background/background";
 import CircularProgress from "@mui/material/CircularProgress";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import SearchIcon from "@mui/icons-material/Search";
@@ -43,28 +26,12 @@ import BarChartIcon from "@mui/icons-material/BarChart";
 import LaptopMacIcon from "@mui/icons-material/LaptopMac";
 import SettingsIcon from "@mui/icons-material/Settings";
 import MonitorHeartIcon from "@mui/icons-material/MonitorHeart";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import AppsIcon from "@mui/icons-material/Apps";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import BusinessIcon from "@mui/icons-material/Business";
 import CompanySlider from "../slider/CompanySlider";
 
-const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: "#fff",
-  ...theme.typography.body2,
-
-  display: "flex",
-  flexDirection: "row",
-  justifyContent: "space-evenly",
-
-  color: theme.palette.text.secondary,
-  ...theme.applyStyles("dark", {
-    backgroundColor: "#1A2027",
-  }),
-}));
-const images = [one, two, three, four];
-const images2 = [bridge1, bridge2, bridge3, bridge4, bridge5, bridge6];
 // Number of newest jobs shown on the index page; the rest live on /alljobs.
 const LATEST_JOBS_LIMIT = 8;
 const states = [
@@ -231,15 +198,6 @@ const disabilities = [
   { id: "25", name: "Spinal Cord Injury", abbreviation: "Spinal Cord Injury" },
   { id: "26", name: "Others", abbreviation: "Others" },
 ];
-const experience = [
-  { id: "1", name: "Fresher", abbreviation: "fresher" },
-  { id: "2", name: "1 Year", abbreviation: "1 years" },
-  { id: "3", name: "2 Years", abbreviation: "2 years" },
-  { id: "4", name: "3 Years", abbreviation: "3 years" },
-  { id: "5", name: "4 Years", abbreviation: "4 years" },
-  { id: "6", name: "5 Years", abbreviation: "5 years" },
-];
-
 const companies = [
   { id: "1", name: "Abbott", abbreviation: "Abott" },
   { id: "2", name: "AON", abbreviation: "aon" },
@@ -367,8 +325,6 @@ function FilterSelect({ icon, value, onChange, placeholder, options, className =
 const opt = (list) => list.map((x) => ({ value: x.abbreviation, label: x.name }));
 
 export default function Header() {
-  const [currentImage, setCurrentImage] = useState(0);
-  const [age, setAge] = React.useState("");
   const [type, setType] = React.useState("");
   const [state, setStates] = React.useState("");
   const [department, setDepartment] = React.useState("");
@@ -381,11 +337,6 @@ export default function Header() {
   const [data, setData] = useState([]);
   const [totalJobs, setTotalJobs] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [hoveredItem, setHoveredItem] = useState(null);
-  const [hoverTimeout, setHoverTimeout] = useState(null);
-  const [isModalHovered, setIsModalHovered] = useState(false);
-  const [hoverBoxPosition, setHoverBoxPosition] = useState({ top: 0, left: 0 });
-  const rowRefs = useRef([]);
   const navigate = useNavigate();
   const [selectedJob, setSelectedJob] = useState(null);
   const jobsRef = useRef(null);
@@ -490,21 +441,6 @@ export default function Header() {
   useEffect(() => {
     document.documentElement.style.overflowX = "hidden";
   }, []);
-  const imgarray = images[currentImage % images.length];
-  const imgarray2 = images2[currentImage % images2.length];
-
-  const handleMouseEnter = (item, index) => {
-    clearTimeout(hoverTimeout);
-    setHoveredItem(item);
-    const row = rowRefs.current[index];
-    const rowRect = row.getBoundingClientRect();
-
-    setHoverBoxPosition({
-      top: rowRect.top + window.scrollY,
-      left: rowRect.left + window.scrollX,
-    });
-  };
-
   const onhandleClick = () => {
     if (localStorage.getItem("access_token")) {
       if (localStorage.getItem("is_employee") === "true") {
@@ -515,21 +451,6 @@ export default function Header() {
     } else {
       navigate("/login");
     }
-  };
-
-  const handleMouseLeave = () => {
-    const timeout = setTimeout(() => {
-      setHoveredItem(null);
-    }, 5000);
-    setHoverTimeout(timeout);
-  };
-
-  const handleModalMouseEnter = () => {
-    setIsModalHovered(true);
-  };
-
-  const handleModalMouseLeave = () => {
-    setIsModalHovered(false);
   };
 
   return (
@@ -552,9 +473,9 @@ export default function Header() {
             skills and achieve your dreams.
           </p>
           <div className="hero-actions">
-            <a className="btn-gold" onClick={onhandleClick}>
+            <button type="button" className="btn-gold" onClick={onhandleClick}>
               <SearchIcon /> Find Jobs Now <ArrowForwardIcon className="btn-arrow" />
-            </a>
+            </button>
             <Link to="/" className="btn-outline">
               <PlayArrowIcon /> Watch Video
             </Link>
@@ -585,26 +506,24 @@ export default function Header() {
         </h2>
         <div className="category-grid">
           {categoryItems.map((c) => (
-            <a
+            <button
+              type="button"
               className={`category-card${category === c.label ? " selected" : ""}`}
               key={c.label}
-              role="button"
-              tabIndex={0}
               aria-pressed={category === c.label}
               onClick={() => chooseCategory(c.label)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), chooseCategory(c.label))}
               style={{ "--cat": c.color }}
             >
               {c.icon}
               <span>{c.label}</span>
-            </a>
+            </button>
           ))}
-          <a className={`category-card category-all${!category ? " selected" : ""}`} role="button" tabIndex={0} onClick={showAllCategories} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), showAllCategories())}>
+          <button type="button" className={`category-card category-all${!category ? " selected" : ""}`} aria-pressed={!category} onClick={showAllCategories}>
             <AppsIcon />
             <span>
               View All <ArrowForwardIcon className="btn-arrow" />
             </span>
-          </a>
+          </button>
         </div>
       </section>
 
@@ -644,9 +563,9 @@ export default function Header() {
             placeholder="Select Location"
             options={opt(locations)}
           />
-          <a className="btn-search" onClick={scrollToJobs}>
+          <button type="button" className="btn-search" onClick={scrollToJobs}>
             <SearchIcon /> Search Jobs
-          </a>
+          </button>
         </div>
       </section>
 

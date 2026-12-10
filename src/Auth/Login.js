@@ -13,7 +13,6 @@ function Login() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
-  const [unauthorized, setUnauthorized] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -121,7 +120,6 @@ function Login() {
           const data = (error.response && error.response.data) || {};
           if (status === 401) {
             // wrong email / password: say it under the password box
-            setUnauthorized(true);
             setFieldErrors({ password: "Incorrect email or password." });
           } else if (status === 403) {
             // e.g. account not active / not verified yet

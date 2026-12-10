@@ -22,9 +22,6 @@ function ResetPassword() {
   const token = params.get("token");
   const navigate = useNavigate();
 
-  const togglePasswordVisibility = () => {
-    setShowPassword(prev => !prev);
-};
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword); 
   };

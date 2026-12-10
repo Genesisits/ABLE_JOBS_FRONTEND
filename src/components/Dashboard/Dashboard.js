@@ -1,5 +1,4 @@
 import React from 'react'
-import SearchBar from '../../components/search/SearchBar'
 import Layout from '../sidenav/Layout';
 import '../Dashboard/dashboard.css'
 
