@@ -21,7 +21,6 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import Switch from "@mui/material/Switch";
 import CircularProgress from "@mui/material/CircularProgress";
-import Tooltip from "@mui/material/Tooltip"; // Import Tooltip
 import axios from "axios";
 import useDocumentViewer from "./DocumentViewer";
 // import "./jobs.css";
@@ -168,56 +167,23 @@ export default function Trainers() {
                                   margin: "0",
                                 }}
                               >
-                               <Tooltip title="Aadhaar" arrow>
-                                <button
-                                onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}
-                                  style={{
-                                    padding:'0',
-                                    border: "none",
-                                    background: "none",
-                                    margin: "0",
-                                  }}
-                                >
+                               <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}>
                                   <img
                                     src={Aadhar}
                                     alt="Aadhaar"
-                                    style={{ width: "25px", height: "25px",margin:'0', }}
-                                  />
-                                </button>
-                                </Tooltip>
-                               <Tooltip title="Pan" arrow>
-                                <button
-                                onClick={() => openDoc(row.pan_card, "PAN Card")}
-                                  style={{
-                                    padding:'0',
-                                    border: "none",
-                                    background: "none",
-                                    margin: "0",
-                                  }}
-                                >
+                                    
+                                  /> Aadhaar</button>
+                               <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.pan_card, "PAN Card")}>
                                   <img
                                     src={Pancard}
-                                    style={{ width: "25px", height: "25px",margin:'0', }}
-                                  />
-                                </button>
-                                </Tooltip>
-                                <Tooltip title="Resume" arrow>
-                                <button
-                                onClick={() => openDoc(row.resume, "Resume")}
-                                  style={{
-                                    padding:'0',
-                                    border: "none",
-                                    background: "none",
-                                    margin: "0",
-                                  }}
-                                >
+                                    
+                                  /> Pan</button>
+                                <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.resume, "Resume")}>
                                   <img
                                   
                                     src={Resume}
-                                    style={{ width: "25px", height: "25px",margin:'0', }}
-                                  />
-                                </button>
-                                </Tooltip>
+                                    
+                                  /> Resume</button>
                               </div>
                             </TableCell>
                           );

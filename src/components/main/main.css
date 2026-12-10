@@ -1029,6 +1029,7 @@ background-color: rgb(19, 19, 141);
   gap: 16px;
   padding: 0 22px;
   border-left: 1px solid var(--line);
+  cursor: default;
 }
 .home .feature-strip li:first-child { border-left: 0; padding-left: 0; }
 .home .feature-icon {
@@ -1225,6 +1226,7 @@ background-color: rgb(19, 19, 141);
   gap: 2px;
   border-left: 1px solid rgba(255, 255, 255, 0.35);
   font-size: 14px;
+  cursor: default;
 }
 .home .why-stats .stat-icon .MuiSvgIcon-root { font-size: 30px; color: var(--gold); }
 .home .why-stats strong { font-size: 30px; font-weight: 700; color: var(--gold); line-height: 1.15; }

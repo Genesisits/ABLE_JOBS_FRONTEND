@@ -1,0 +1,481 @@
+/* =====================================================================
+   NEW look for every registration field, upload tile and calendar.
+   Employee / Employer / Trainer / Volunteer registrations.
+   Loaded by FormParts.js (after forms.css) so it wins over the old rules.
+   Brand: navy #0b2a6f / #08215a, blue #1b4fd8, gold #f5a623.
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ */
+/*  Text fields, selects, text areas                                   */
+/* ------------------------------------------------------------------ */
+.MuiDialog-paper .reg-field.MuiTextField-root .MuiOutlinedInput-root {
+  min-height: 54px;
+  background: #f4f7fe;
+  border-radius: 16px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border: 1.5px solid #dbe3f5 !important;
+  transition: border-color 0.2s;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: #9db4ee !important;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-focused {
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(27, 79, 216, 0.14), 0 0 0 4px rgba(27, 79, 216, 0.1);
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border: 2px solid #1b4fd8 !important;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-disabled {
+  background: #eef1f8;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline {
+  border-style: dashed !important;
+}
+
+/* error: red outline + soft red wash, the message sits right under the field */
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-error {
+  background: #fff6f5;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline {
+  border: 2px solid #d93025 !important;
+}
+.MuiDialog-paper .reg-field .MuiOutlinedInput-root.Mui-error.Mui-focused {
+  box-shadow: 0 0 0 4px rgba(217, 48, 37, 0.14);
+}
+.MuiDialog-paper .reg-field .MuiInputLabel-root.Mui-error { color: #d93025; }
+
+/* labels */
+.MuiDialog-paper .reg-field .MuiInputLabel-root {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7aa3;
+}
+.MuiDialog-paper .reg-field .MuiInputLabel-root.Mui-focused { color: #1b4fd8; }
+.MuiDialog-paper .reg-field .MuiInputLabel-root .MuiFormLabel-asterisk { color: #d93025; }
+
+/* leading icon */
+.reg-field .MuiInputAdornment-positionStart.reg-icon {
+  margin-left: 14px;
+  margin-right: 0;
+  color: #8a97bb;
+}
+.reg-field .MuiInputAdornment-positionStart + input,
+.reg-field .MuiInputAdornment-positionStart + .MuiSelect-select { padding-left: 10px !important; }
+.reg-field .Mui-focused .MuiInputAdornment-positionStart.reg-icon { color: #1b4fd8; }
+.reg-field .Mui-error .MuiInputAdornment-positionStart.reg-icon { color: #d93025; }
+
+/* typed text */
+.reg-field input,
+.reg-field textarea,
+.reg-field .MuiSelect-select { font-size: 0.98rem; color: #13235a; }
+.reg-field .MuiSelect-icon { color: #6b7aa3; }
+
+/* the caption / error line under every control */
+.MuiDialog-paper .reg-hint {
+  display: block;
+  margin: 6px 6px 0 !important;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #7b88ab;
+}
+.MuiDialog-paper .reg-hint.reg-hint-error,
+.MuiDialog-paper .MuiFormHelperText-root.reg-hint-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 600;
+  color: #d93025;
+  animation: reg-err-in 0.18s ease-out;
+}
+.MuiDialog-paper .reg-hint-error::before {
+  content: "!";
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  color: #fff;
+  background: #d93025;
+  border-radius: 50%;
+}
+@keyframes reg-err-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* cards that group education / experience rows */
+.reg-row-card {
+  position: relative;
+  background: #fff;
+  border: 1.5px solid #e1e8f7;
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(11, 42, 111, 0.06);
+}
+.reg-row-card .reg-field.MuiTextField-root .MuiOutlinedInput-root { background: #f4f7fe; }
+.reg-row-card .reg-field.MuiTextField-root .MuiOutlinedInput-root.Mui-focused { background: #fff; }
+.reg-row-card .reg-field.MuiTextField-root .MuiOutlinedInput-root.Mui-error { background: #fff6f5; }
+.reg-row-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0b2a6f;
+}
+.reg-row-title .reg-row-badge {
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #7a5200;
+  background: #fff3d6;
+  border-radius: 999px;
+}
+.MuiDialog-paper .reg-row-title .reg-remove-btn.MuiButton-root {
+  width: auto;
+  margin: 0;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  color: #d93025;
+  background: transparent;
+  box-shadow: none;
+}
+.MuiDialog-paper .reg-row-title .reg-remove-btn.MuiButton-root:hover { background: #fdecea; }
+
+/* ------------------------------------------------------------------ */
+/*  Inline error banner (replaces every error pop-up)                  */
+/* ------------------------------------------------------------------ */
+.MuiDialog-paper .reg-form-alert.MuiAlert-root {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #8c1d18;
+  background: #fff1f0;
+  border: 1.5px solid #f3b9b4;
+  border-radius: 16px;
+  animation: reg-err-in 0.18s ease-out;
+}
+
+/* ------------------------------------------------------------------ */
+/*  File upload tile                                                   */
+/* ------------------------------------------------------------------ */
+.reg-file-field { width: 100%; }
+.MuiDialog-paper .reg-file-field label.reg-file-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 54px;
+  margin: 0;
+  padding: 8px 10px 8px 12px;
+  font-size: inherit;
+  font-weight: 400;
+  color: #13235a;
+  background: #f4f7fe;
+  border: 1.5px dashed #b6c5ea;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.reg-file-field label.reg-file-tile:hover,
+.reg-file-field label.reg-file-tile.is-drag {
+  background: #eaf0ff;
+  border-color: #1b4fd8;
+}
+.reg-file-field label.reg-file-tile:focus-within {
+  background: #fff;
+  border-color: #1b4fd8;
+  border-style: solid;
+  box-shadow: 0 0 0 4px rgba(27, 79, 216, 0.12);
+}
+.reg-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.reg-file-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #0b2a6f;
+  background: #e1e9fb;
+  border-radius: 12px;
+}
+.reg-file-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.reg-file-label { font-size: 0.86rem; font-weight: 700; color: #0b2a6f; }
+.reg-file-label .reg-req { color: #d93025; }
+.reg-file-name {
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: #7b88ab;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reg-file-btn {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #08215a;
+  background: #f5a623;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.reg-file-tile:hover .reg-file-btn { background: #ffb84a; }
+.reg-file-field.has-file label.reg-file-tile {
+  background: #f1faf4;
+  border: 1.5px solid #9fd8b2;
+}
+.reg-file-field.has-file .reg-file-icon { color: #1e8e3e; background: #d9f1e1; }
+.reg-file-field.has-file .reg-file-name { font-weight: 600; color: #13235a; }
+.reg-file-field.has-file .reg-file-btn { color: #0b2a6f; background: #fff; box-shadow: inset 0 0 0 1.5px #c5d0ea; }
+.reg-file-field.has-error label.reg-file-tile {
+  background: #fff6f5;
+  border: 2px dashed #d93025;
+}
+.reg-file-field.has-error .reg-file-icon { color: #d93025; background: #fde4e1; }
+
+/* ------------------------------------------------------------------ */
+/*  Radio cards (Fresher / Experienced)                                */
+/* ------------------------------------------------------------------ */
+.reg-choice-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.MuiDialog-paper .reg-choice-row label.reg-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 16px;
+  font-size: inherit;
+  font-weight: 400;
+  color: #13235a;
+  background: #f4f7fe;
+  border: 1.5px solid #dbe3f5;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.reg-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.reg-choice:hover { border-color: #9db4ee; }
+.reg-choice:focus-within { box-shadow: 0 0 0 4px rgba(27, 79, 216, 0.12); }
+.reg-choice.is-on { background: #fff; border-color: #0b2a6f; box-shadow: 0 6px 16px rgba(11, 42, 111, 0.12); }
+.reg-choice-dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 2px solid #b6c5ea;
+  border-radius: 50%;
+  transition: border-color 0.2s, border-width 0.2s;
+}
+.reg-choice.is-on .reg-choice-dot { border: 6px solid #0b2a6f; }
+.reg-choice-text { display: flex; flex-direction: column; }
+.reg-choice-text strong { font-size: 0.98rem; color: #0b2a6f; }
+.reg-choice-text small { font-size: 0.78rem; color: #7b88ab; }
+
+/* ------------------------------------------------------------------ */
+/*  Date field + calendar                                              */
+/* ------------------------------------------------------------------ */
+.reg-date-field { width: 100%; }
+.reg-date-field .reg-date-wrap,
+.reg-date-field .react-datepicker__input-container { display: block; width: 100%; }
+.react-datepicker-popper { z-index: 2200 !important; }
+
+.react-datepicker.reg-cal {
+  box-sizing: border-box;
+  padding: 10px 10px 12px;
+  font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  color: #13235a;
+  background: #fff;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 22px 50px rgba(8, 33, 90, 0.28), 0 0 0 1px rgba(11, 42, 111, 0.06);
+  animation: reg-cal-in 0.16s ease-out;
+}
+@keyframes reg-cal-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+.reg-cal .react-datepicker__triangle { display: none; }
+.reg-cal .react-datepicker__month-container { float: none; }
+
+/* header: ‹  Month ▾  Year ▾  › */
+.reg-cal .react-datepicker__header {
+  padding: 4px 0 0;
+  background: transparent;
+  border: 0;
+}
+.reg-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+.reg-cal-selects { display: flex; flex: 1 1 auto; gap: 6px; justify-content: center; }
+.react-datepicker.reg-cal .reg-cal-head select {
+  box-sizing: border-box;
+  min-height: 0;
+  height: 34px;
+  padding: 0 26px 0 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0b2a6f;
+  cursor: pointer;
+  background: #f4f7fe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230b2a6f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1.5px solid #dbe3f5;
+  border-radius: 999px;
+  outline: none;
+  -webkit-appearance: none;
+          appearance: none;
+  box-shadow: none;
+}
+.react-datepicker.reg-cal .reg-cal-head select:hover { border-color: #9db4ee; }
+.react-datepicker.reg-cal .reg-cal-head select:focus {
+  border-color: #1b4fd8;
+  box-shadow: 0 0 0 3px rgba(27, 79, 216, 0.15);
+}
+.react-datepicker.reg-cal a.reg-cal-nav {
+  display: grid;
+  box-sizing: border-box;
+  margin: 0;
+  line-height: 1;
+  text-decoration: none;
+  user-select: none;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  color: #0b2a6f;
+  cursor: pointer;
+  background: #f4f7fe;
+  border: 0;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+.react-datepicker.reg-cal a.reg-cal-nav:hover:not(.is-disabled) { color: #fff; background: #0b2a6f; }
+.react-datepicker.reg-cal a.reg-cal-nav.is-disabled { color: #c3cbe0; cursor: default; pointer-events: none; }
+.react-datepicker.reg-cal a.reg-cal-nav:focus-visible { outline: 2px solid #f5a623; outline-offset: 2px; }
+
+/* weekday row + day cells */
+.reg-cal .react-datepicker__day-names { margin: 0; padding-top: 4px; border-top: 1px solid #edf1fa; }
+.reg-cal .react-datepicker__day-name {
+  width: 2.5rem;
+  margin: 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a97bb;
+}
+.reg-cal .react-datepicker__month { margin: 4px 0 0; }
+.reg-cal .react-datepicker__day {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0.1rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+  color: #13235a;
+  border-radius: 50%;
+  transition: background 0.15s, color 0.15s;
+}
+.reg-cal .react-datepicker__day:hover { background: #e6edfd; border-radius: 50%; }
+.reg-cal .react-datepicker__day--outside-month { color: #b9c2dc; }
+.reg-cal .react-datepicker__day--today {
+  font-weight: 800;
+  color: #0b2a6f;
+  box-shadow: inset 0 0 0 2px #f5a623;
+}
+.reg-cal .react-datepicker__day--keyboard-selected {
+  background: #e6edfd;
+  color: #0b2a6f;
+}
+.reg-cal .react-datepicker__day--selected,
+.reg-cal .react-datepicker__day--selected:hover,
+.reg-cal .react-datepicker__day--keyboard-selected.react-datepicker__day--selected {
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #08215a, #1b4fd8);
+  box-shadow: 0 6px 14px rgba(11, 42, 111, 0.35);
+}
+.reg-cal .react-datepicker__day--disabled,
+.reg-cal .react-datepicker__day--disabled:hover {
+  color: #ccd3e6;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: transparent;
+}
+.reg-cal .react-datepicker__today-button {
+  margin: 6px 4px 0;
+  padding: 8px 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #08215a;
+  background: #fff3d6;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.reg-cal .react-datepicker__today-button:hover { background: #ffe3a3; }
+
+/* phones: calendar opens centred over a dimmed page */
+.react-datepicker__portal { background: rgba(8, 33, 90, 0.55); z-index: 2300 !important; }
+@media (max-width: 600px) {
+  .react-datepicker__portal .react-datepicker.reg-cal { width: min(340px, 94vw); }
+  .reg-cal .react-datepicker__day-name,
+  .reg-cal .react-datepicker__day { width: calc((min(340px, 94vw) - 20px) / 7 - 0.2rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-datepicker.reg-cal,
+  .reg-hint-error,
+  .reg-form-alert { animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Password: hide the browser's built-in eye / clear icon (Edge,      */
+/*  Chrome, Safari) – our own show/hide button is the only one.        */
+/* ------------------------------------------------------------------ */
+.reg-field input[type="password"]::-ms-reveal,
+.reg-field input[type="password"]::-ms-clear,
+.reg-field input[type="text"]::-ms-clear { display: none !important; width: 0; height: 0; }
+.reg-field input::-webkit-credentials-auto-fill-button,
+.reg-field input::-webkit-contacts-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+/* Calendar month / year drop-downs: always show their text */
+.react-datepicker.reg-cal .reg-cal-head select {
+  min-width: 96px;
+  line-height: 34px;
+  text-indent: 0;
+  color: #0b2a6f !important;
+  -webkit-text-fill-color: #0b2a6f;
+  background-color: #f4f7fe;
+}
+.react-datepicker.reg-cal .reg-cal-head select option { color: #13235a; background: #fff; }
+.react-datepicker.reg-cal .reg-cal-head select option:disabled { color: #b9c2dc; }

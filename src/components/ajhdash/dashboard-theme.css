@@ -237,3 +237,16 @@
 
 /* Icons inside search fields are decorative: no hover target, so no tooltip/cursor change */
 .ajh-field > svg { pointer-events: none; }
+
+/* icon + text action button (used on all pages) */
+.ajh-text-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid #d9def0; background: #fff; color: #1f0a6b;
+  font-family: inherit; font-size: 0.85rem; font-weight: 600; line-height: 1.2;
+  width: auto; margin: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
+  transition: background .15s, border-color .15s;
+}
+.ajh-text-btn:hover { background: #eef3ff; border-color: #b9c3ea; }
+.ajh-text-btn img, .ajh-text-btn svg { width: 18px; height: 18px; margin: 0; }
+.ajh-text-btn.off { color: #8a1c1c; }

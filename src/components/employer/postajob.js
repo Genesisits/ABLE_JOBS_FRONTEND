@@ -12,11 +12,12 @@ import CloseIcon from "@mui/icons-material/Close";
 import CheckIcon from "@mui/icons-material/Check";
 
 // Label + control wrapper used by the form below
-function Field({ label, children }) {
+function Field({ label, error, children }) {
   return (
-    <label className="pj-field">
+    <label className={`pj-field${error ? " has-error" : ""}`}>
       <span>{label}</span>
       {children}
+      {error && <small className="pj-error" role="alert">{error}</small>}
     </label>
   );
 }
@@ -230,13 +231,18 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
   const [jobid, setJobid] = useState("");
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
+  const [errors, setErrors] = useState({});
+  const clr = (k) => setErrors((p) => (p[k] ? { ...p, [k]: undefined } : p));
+  const showErrors = (e) => {
+    setErrors(e);
+    setTimeout(() => {
+      const el = document.querySelector(".pj-field.has-error input, .pj-field.has-error select, .pj-field.has-error textarea");
+      if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); }
+    }, 50);
   };
   
   useEffect(() => {
+    setErrors({});
     if (selectedJob) {
       setIsEditing(true);
       setJobid(selectedJob.code);
@@ -283,51 +289,34 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
   }, [selectedJob]);
 
   const handleNext = () => {
-    const missingFields = [];
+    const e = {};
+    const req = (v, k, label) => { if (!String(v ?? "").trim()) e[k] = `${label} is required.`; };
+    req(company_name, "company_name", "Company name");
+    req(job_title, "job_title", "Job role");
+    req(department, "department", "Department");
+    req(salary_offered, "salary_offered", "Salary");
+    req(location, "location", "Location");
+    req(employment_type, "employment_type", "Job type");
+    req(industry, "industry", "Industry");
+    req(state, "state", "State");
+    req(qualification_required, "qualification_required", "Qualification");
+    req(number_of_positions, "number_of_positions", "Number of positions");
+    req(experience_required, "experience_required", "Experience required");
+    req(work_mode, "work_mode", "Work mode");
+    req(companywebsite, "company_website", "Company website");
+    req(disability, "disability_eligible", "Disability type");
+    req(notice_period, "notice_period", "Notice period");
+    req(description, "description", "Job description");
+    req(skills, "skills", "Required technology stack");
 
-    if (!job_title) missingFields.push("Job Title");
-    if (!company_name) missingFields.push("Company Name");
-    if (!skills) missingFields.push("Skills");
-    if (!department) missingFields.push("Department");
-    if (!employment_type) missingFields.push("Employment Type");
-    if (!work_mode) missingFields.push("Work Mode");
-    if (!salary_offered) missingFields.push("Salary Offered");
-    if (!location) missingFields.push("Location");
-    if (!description) missingFields.push("Job Description");
-    if (!qualification_required) missingFields.push("Qualification Required");
-    if (!disability) missingFields.push("Disability Eligible");
-    if (!experience_required) missingFields.push("Experience Required");
-    if (!companywebsite) missingFields.push("Company Website");
-    if (!notice_period) missingFields.push("Notice Period");
-    if (!industry) missingFields.push("Industry");
-    if (!state) missingFields.push("State");
-    if (!number_of_positions) missingFields.push("Number of Positions");
+    if (!e.salary_offered && !/^[0-9]*\.?[0-9]+$/.test(String(salary_offered).trim())) e.salary_offered = "Salary can contain numbers only.";
+    if (!e.number_of_positions && !/^\d+$/.test(String(number_of_positions).trim())) e.number_of_positions = "Number of positions can contain numbers only.";
+    if (!e.company_website && !/^(https:\/\/www\.[a-zA-Z0-9-]+\.[a-zA-Z]{2,})(\/.*)?$/.test(String(companywebsite).trim()))
+      e.company_website = "Use the format https://www.companyname.com";
 
-    if (missingFields.length > 0) {
-      
-      setErrorMessage(`Please fill in the following fields: ${missingFields.join(", ")}`);
-      setOpenSnackbar(true);
-      return;
-    }
-    const urlRegex = /^(https:\/\/www\.[a-zA-Z0-9-]+\.[a-zA-Z]{2,})(\/.*)?$/;
-    const regex = /^[0-9]*\.?[0-9]+$/;
-    const regex1 = /^\d+$/;
-    if (!salary_offered.match(regex)) {
-      setErrorMessage('In Salary Field Allow Only Numbers');
-      setOpenSnackbar(true);
-      return;
-    }
-    if (!number_of_positions || !String(number_of_positions).match(regex1)) {
-      setErrorMessage('In Number of Positions Field Allow Only Numbers');
-      setOpenSnackbar(true);
-      return;
-  }
-
-    if (!companywebsite.match(urlRegex)) {
-      setErrorMessage('Company website must follow the format: https://www.companyname.com');
-      setOpenSnackbar(true);
-      return;
-    }
+    if (Object.keys(e).length) { showErrors(e); return; }
+    setErrors({});
+    setLoading(true);
     const payload = {
       qualification_required,
       company_name,
@@ -366,7 +355,7 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
           }, 500);
         })
         .catch((error) => {
-          console.log("Error updating job:", error);
+          onServerError(error);
         })
         .finally(() => setLoading(false));
     } else {
@@ -381,12 +370,28 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
           }, 500);
         })
         .catch((error) => {
-          console.log("Error adding job:", error);
+          onServerError(error);
         })
         .finally(() => setLoading(false));
     }
 
     // closeModal(); 
+  };
+
+  const onServerError = (error) => {
+    const FIELDS = ["company_name","job_title","department","salary_offered","location","employment_type","industry","state","qualification_required","number_of_positions","experience_required","work_mode","company_website","disability_eligible","notice_period","description","skills"];
+    const data = error && error.response && error.response.data;
+    const out = {};
+    const flat = (v) => Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : String(v);
+    const add = (k, m) => { if (m) out[k] = out[k] ? `${out[k]} ${m}` : m; };
+    if (data && typeof data === "object" && !Array.isArray(data)) {
+      Object.entries(data).forEach(([k, v]) => add(FIELDS.includes(k) ? k : "job_title", flat(v)));
+    } else if (typeof data === "string" && data.length < 300 && !/<html/i.test(data)) {
+      add("job_title", data);
+    }
+    if (!Object.keys(out).length)
+      add("job_title", !error.response ? "Cannot reach the server. Please check your internet connection and try again." : "Could not save the job. Please review the details and try again.");
+    showErrors(out);
   };
   const closeSuccessModal = () => {
     setSuccess(false);
@@ -417,14 +422,14 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
         }
       >
         <div className="pj-grid">
-          <Field label="Company Name">
-            <input type="text" placeholder="Company Name" value={company_name} onChange={(e) => setCompanyName(e.target.value)} />
+          <Field label="Company Name" error={errors.company_name}>
+            <input type="text" placeholder="Company Name" value={company_name} onChange={(e) => { setCompanyName(e.target.value); clr("company_name"); }} />
           </Field>
-          <Field label="Job Role">
-            <input type="text" placeholder="Job Role" value={job_title} onChange={(e) => setJobrole(e.target.value)} />
+          <Field label="Job Role" error={errors.job_title}>
+            <input type="text" placeholder="Job Role" value={job_title} onChange={(e) => { setJobrole(e.target.value); clr("job_title"); }} />
           </Field>
-          <Field label="Department">
-            <select value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <Field label="Department" error={errors.department}>
+            <select value={department} onChange={(e) => { setDepartment(e.target.value); clr("department"); }}>
               <option value="" disabled hidden>Select Department</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.abbreviation}>{d.name}</option>
@@ -432,14 +437,14 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
             </select>
           </Field>
 
-          <Field label="Salary">
-            <input type="text" placeholder="Salary" value={salary_offered} onChange={(e) => setSalary(e.target.value)} />
+          <Field label="Salary" error={errors.salary_offered}>
+            <input type="text" placeholder="Salary" value={salary_offered} onChange={(e) => { setSalary(e.target.value); clr("salary_offered"); }} />
           </Field>
-          <Field label="Location">
-            <input type="text" placeholder="Location" value={location} onChange={(e) => setLocation(e.target.value)} />
+          <Field label="Location" error={errors.location}>
+            <input type="text" placeholder="Location" value={location} onChange={(e) => { setLocation(e.target.value); clr("location"); }} />
           </Field>
-          <Field label="Job Type">
-            <select value={employment_type} onChange={(e) => setJobtype(e.target.value)}>
+          <Field label="Job Type" error={errors.employment_type}>
+            <select value={employment_type} onChange={(e) => { setJobtype(e.target.value); clr("employment_type"); }}>
               <option value="" disabled hidden>Select Job Type</option>
               <option value="full-time">Full-time</option>
               <option value="part-time">Part-time</option>
@@ -450,19 +455,19 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
             </select>
           </Field>
 
-          <Field label="Industry">
-            <select value={industry} onChange={(e) => setindustry(e.target.value)}>
+          <Field label="Industry" error={errors.industry}>
+            <select value={industry} onChange={(e) => { setindustry(e.target.value); clr("industry"); }}>
               <option value="" disabled hidden>Select Industry</option>
               {industries.map((i) => (
                 <option key={i.id} value={i.abbreviation}>{i.name}</option>
               ))}
             </select>
           </Field>
-          <Field label="State">
-            <input type="text" placeholder="State" value={state} onChange={(e) => setState(e.target.value)} />
+          <Field label="State" error={errors.state}>
+            <input type="text" placeholder="State" value={state} onChange={(e) => { setState(e.target.value); clr("state"); }} />
           </Field>
-          <Field label="Qualification">
-            <select value={qualification_required} onChange={(e) => setQualification(e.target.value)}>
+          <Field label="Qualification" error={errors.qualification_required}>
+            <select value={qualification_required} onChange={(e) => { setQualification(e.target.value); clr("qualification_required"); }}>
               <option value="" disabled hidden>Select Qualification</option>
               {qualifications.map((q) => (
                 <option key={q.id} value={q.abbreviation}>{q.name}</option>
@@ -470,14 +475,14 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
             </select>
           </Field>
 
-          <Field label="Number of Positions">
-            <input type="text" placeholder="Number of Positions" value={number_of_positions} onChange={(e) => setNofPositions(e.target.value)} />
+          <Field label="Number of Positions" error={errors.number_of_positions}>
+            <input type="text" placeholder="Number of Positions" value={number_of_positions} onChange={(e) => { setNofPositions(e.target.value); clr("number_of_positions"); }} />
           </Field>
-          <Field label="Experience Required">
-            <input type="text" placeholder="Experience Required" value={experience_required} onChange={(e) => setExperiencerequired(e.target.value)} />
+          <Field label="Experience Required" error={errors.experience_required}>
+            <input type="text" placeholder="Experience Required" value={experience_required} onChange={(e) => { setExperiencerequired(e.target.value); clr("experience_required"); }} />
           </Field>
-          <Field label="Work Mode">
-            <select value={work_mode} onChange={(e) => setWorkmode(e.target.value)}>
+          <Field label="Work Mode" error={errors.work_mode}>
+            <select value={work_mode} onChange={(e) => { setWorkmode(e.target.value); clr("work_mode"); }}>
               <option value="" disabled hidden>Select Mode of Work</option>
               <option>On-site</option>
               <option>Remote</option>
@@ -485,39 +490,32 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
             </select>
           </Field>
 
-          <Field label="Company Website">
-            <input type="text" placeholder="https://www.companyname.com" value={companywebsite} onChange={(e) => setcompanywebsite(e.target.value)} />
+          <Field label="Company Website" error={errors.company_website}>
+            <input type="text" placeholder="https://www.companyname.com" value={companywebsite} onChange={(e) => { setcompanywebsite(e.target.value); clr("company_website"); }} />
           </Field>
-          <Field label="Disability Type">
-            <select value={disability} onChange={(e) => setdisability(e.target.value)}>
+          <Field label="Disability Type" error={errors.disability_eligible}>
+            <select value={disability} onChange={(e) => { setdisability(e.target.value); clr("disability_eligible"); }}>
               <option value="" disabled hidden>Disability Type</option>
               {disabilities.map((d, idx) => (
                 <option key={`${d.id}-${idx}`} value={d.abbreviation}>{d.name}</option>
               ))}
             </select>
           </Field>
-          <Field label="Notice Period">
-            <input type="text" placeholder="Notice Period" value={notice_period} onChange={(e) => setNoticeperiod(e.target.value)} />
+          <Field label="Notice Period" error={errors.notice_period}>
+            <input type="text" placeholder="Notice Period" value={notice_period} onChange={(e) => { setNoticeperiod(e.target.value); clr("notice_period"); }} />
           </Field>
         </div>
 
         <div className="pj-grid pj-two">
-          <Field label="Job Description">
-            <textarea rows="3" placeholder="Job Description" value={description} onChange={(e) => setJobdescription(e.target.value)} />
+          <Field label="Job Description" error={errors.description}>
+            <textarea rows="3" placeholder="Job Description" value={description} onChange={(e) => { setJobdescription(e.target.value); clr("description"); }} />
           </Field>
-          <Field label="Required Technology Stack">
-            <textarea rows="3" placeholder="Required Technology Stack" value={skills} onChange={(e) => setRTS(e.target.value)} />
+          <Field label="Required Technology Stack" error={errors.skills}>
+            <textarea rows="3" placeholder="Required Technology Stack" value={skills} onChange={(e) => { setRTS(e.target.value); clr("skills"); }} />
           </Field>
         </div>
       </PurpleDialog>
 
-      <CenterPopup
-        open={openSnackbar}
-        severity="error"
-        title="Please check the form"
-        message={errorMessage}
-        onClose={handleCloseSnackbar}
-      />
       <CenterPopup
         open={success}
         severity="success"

@@ -555,7 +555,7 @@ export default function Header() {
             <a className="btn-gold" onClick={onhandleClick}>
               <SearchIcon /> Find Jobs Now <ArrowForwardIcon className="btn-arrow" />
             </a>
-            <Link to="/about" className="btn-outline">
+            <Link to="/" className="btn-outline">
               <PlayArrowIcon /> Watch Video
             </Link>
           </div>
@@ -576,7 +576,39 @@ export default function Header() {
         ))}
       </ul>
 
-      {/* ---------- search / filters ---------- */}
+     
+
+      {/* ---------- categories ---------- */}
+      <section className="categories" aria-labelledby="cat-title">
+        <h2 className="section-title" id="cat-title">
+          <span>Explore Job Categories</span>
+        </h2>
+        <div className="category-grid">
+          {categoryItems.map((c) => (
+            <a
+              className={`category-card${category === c.label ? " selected" : ""}`}
+              key={c.label}
+              role="button"
+              tabIndex={0}
+              aria-pressed={category === c.label}
+              onClick={() => chooseCategory(c.label)}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), chooseCategory(c.label))}
+              style={{ "--cat": c.color }}
+            >
+              {c.icon}
+              <span>{c.label}</span>
+            </a>
+          ))}
+          <a className={`category-card category-all${!category ? " selected" : ""}`} role="button" tabIndex={0} onClick={showAllCategories} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), showAllCategories())}>
+            <AppsIcon />
+            <span>
+              View All <ArrowForwardIcon className="btn-arrow" />
+            </span>
+          </a>
+        </div>
+      </section>
+
+       {/* ---------- search / filters ---------- */}
       <section className="search-panel" aria-label="Search jobs">
         <div className="search-row">
           <div className="search-title">
@@ -617,38 +649,6 @@ export default function Header() {
           </a>
         </div>
       </section>
-
-      {/* ---------- categories ---------- */}
-      <section className="categories" aria-labelledby="cat-title">
-        <h2 className="section-title" id="cat-title">
-          <span>Explore Job Categories</span>
-        </h2>
-        <div className="category-grid">
-          {categoryItems.map((c) => (
-            <a
-              className={`category-card${category === c.label ? " selected" : ""}`}
-              key={c.label}
-              role="button"
-              tabIndex={0}
-              aria-pressed={category === c.label}
-              onClick={() => chooseCategory(c.label)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), chooseCategory(c.label))}
-              style={{ "--cat": c.color }}
-            >
-              {c.icon}
-              <span>{c.label}</span>
-            </a>
-          ))}
-          <a className={`category-card category-all${!category ? " selected" : ""}`} role="button" tabIndex={0} onClick={showAllCategories} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), showAllCategories())}>
-            <AppsIcon />
-            <span>
-              View All <ArrowForwardIcon className="btn-arrow" />
-            </span>
-          </a>
-        </div>
-      </section>
-
-      
 
       {/* ---------- job board ---------- */}
       <section className="jobs-section" ref={jobsRef}>
@@ -733,7 +733,7 @@ export default function Header() {
         {totalJobs > LATEST_JOBS_LIMIT && (
           <div style={{ textAlign: "center", marginTop: 8 }}>
             <Link to="/alljobs" className="btn-gold">
-              View All {totalJobs} Jobs <ArrowForwardIcon className="btn-arrow" />
+              View All Jobs <ArrowForwardIcon className="btn-arrow" />
             </Link>
           </div>
         )}
@@ -769,7 +769,7 @@ export default function Header() {
           <div>
             <h3>Our Mission</h3>
             <p>
-              To bridge the gap between talented=== and inclusive employers.
+              To bridge the gap between talented and inclusive employers.
             </p>
           </div>
         </div>

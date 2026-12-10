@@ -18,10 +18,43 @@ import {
   RegSelect,
   RegPassword,
   RegFile,
+  I,
   useIsMobile,
 } from "./FormParts";
 import countryStateData from "./countryStateData";
-import { V, clean, useFieldErrors } from "./validation";
+import { V, clean, useFieldErrors, parseServerError, focusFirstError } from "./validation";
+
+const DOC_TYPES = ".pdf,.jpg,.jpeg,.png";
+const RESUME_TYPES = ".pdf,.doc,.docx";
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+/* returns a message when the file is the wrong type or too big, otherwise undefined */
+const fileProblem = (file, types, label) => {
+  const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
+  if (!types.split(",").includes(ext)) {
+    return `${label} must be ${types.replace(/\./g, "").split(",").join(", ").toUpperCase()}.`;
+  }
+  if (file.size > MAX_FILE_BYTES) return `${label} is too large (max 5 MB).`;
+  return undefined;
+};
+
+/* backend field name -> form field key, so server messages land under the right field */
+const SERVER_FIELDS = {
+  first_name: "fname",
+  last_name: "lname",
+  email: "email",
+  password: "password",
+  mobile_number: "mobile",
+  address: "address",
+  country: "country",
+  state: "state",
+  qualification: "qualification",
+  purpose: "purpose",
+  no_of_hours: "hours",
+  aadhaar_card: "aadhaar",
+  pan_card: "pan",
+  resume: "resume",
+};
 
 function Volunteer({ open, onClose }) {
   const isMobile = useIsMobile();
@@ -42,9 +75,6 @@ function Volunteer({ open, onClose }) {
   const [purpose, setPurpose] = useState("");
   const [qualification, setQualification] = useState("");
   const [no_of_hours, setNOH] = useState("");
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState("error");
   const [loading, setLoading] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
@@ -65,36 +95,45 @@ function Volunteer({ open, onClose }) {
     address: V.min(useraddress, "Address", 5),
     purpose: V.min(purpose, "Purpose", 5),
   });
-  const { errors, clr, chg, blur, submit } = useFieldErrors(getErrors);
+  const { errors, setErrors, clr, chg, blur, submit } = useFieldErrors(getErrors);
 
-  const handleSnackbarClose = () => setOpenSnackbar(false);
+  // a wrong / oversized file is refused right here, with the message under that input
+  const pickDoc = (key, setter, types, label) => (f) => {
+    const bad = f ? fileProblem(f, types, label) : undefined;
+    if (bad) {
+      setter(null);
+      setErrors((p) => ({ ...p, [key]: bad }));
+      return;
+    }
+    setter(f);
+    clr(key);
+  };
 
   const handleCountryChange = (e) => {
     const value = e.target.value;
     setCountry(value);
     setStates(countryStateData[value] || []);
     setState("");
+    clr("country");
+    clr("state");
   };
 
   const handleSubmit = () => {
-    if (!submit()) {
-      setSnackbarMessage("Please fix the highlighted fields.");
-      setSnackbarSeverity("error");
-      setOpenSnackbar(true);
-      return;
-    }
+    if (loading) return;
+    if (!submit()) return;
+
     setLoading(true);
     const formData = new FormData();
-    formData.append("first_name", userfname);
-    formData.append("last_name", userlname);
-    formData.append("email", useremail);
+    formData.append("first_name", userfname.trim());
+    formData.append("last_name", userlname.trim());
+    formData.append("email", useremail.trim());
     formData.append("password", userpassword);
     formData.append("mobile_number", usermobile);
-    formData.append("address", useraddress);
+    formData.append("address", useraddress.trim());
     formData.append("country", country);
     formData.append("state", state);
     formData.append("qualification", qualification);
-    formData.append("purpose", purpose);
+    formData.append("purpose", purpose.trim());
     formData.append("no_of_hours", no_of_hours);
     formData.append("aadhaar_card", Adhar);
     formData.append("pan_card", pancard);
@@ -104,35 +143,21 @@ function Volunteer({ open, onClose }) {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then(() => {
+        setPopupMessage(`Your volunteer account has been created. Please check "${useremail.trim()}" for the next steps.`);
         setShowPopup(true);
-        setPopupMessage(`User successfully registered! Please check "${useremail}"!`);
         setTimeout(() => {
           setShowPopup(false);
           navigate("/login");
         }, 4000);
       })
       .catch((error) => {
-        let errorMessage = "An error occurred. Please try again.";
-        if (error.response) {
-          switch (error.response.status) {
-            case 400:
-              errorMessage = "Bad Request: Email already registered.";
-              break;
-            case 401:
-              errorMessage = "Unauthorized: Please log in and try again.";
-              break;
-            case 404:
-              errorMessage = "Not Found: The requested resource could not be found.";
-              break;
-            case 500:
-              errorMessage = "Internal Server Error: Something went wrong on the server.";
-              break;
-            default:
-              errorMessage = `Error: Something went wrong. Status code: ${error.response.status}`;
-          }
+        // Errors stay on the form: under the field the server complained about,
+        // or in the banner at the top when it is not about one field.
+        const { fields } = parseServerError(error, SERVER_FIELDS, "email");
+        if (Object.keys(fields).length) {
+          setErrors((p) => ({ ...p, ...fields }));
+          focusFirstError();
         }
-        setShowPopup(true);
-        setPopupMessage(errorMessage);
       })
       .finally(() => setLoading(false));
   };
@@ -147,18 +172,13 @@ function Volunteer({ open, onClose }) {
         </div>
       )}
 
+      {/* success only - errors are always shown inside the form */}
       <CenterPopup
         open={showPopup}
-        severity={/successfully/i.test(popupMessage) ? "success" : "error"}
-        title={/successfully/i.test(popupMessage) ? "Registration successful" : "Registration failed"}
+        severity="success"
+        title="Registration successful"
         message={popupMessage}
         onClose={() => setShowPopup(false)}
-      />
-      <CenterPopup
-        open={openSnackbar}
-        severity={snackbarSeverity}
-        message={snackbarMessage}
-        onClose={handleSnackbarClose}
       />
 
       <DialogContent className="reg-content">
@@ -167,6 +187,7 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="First name"
+              icon={I.person}
               hint="Your first name"
               value={userfname}
               onChange={chg(setUserfname, "fname", clean.name)} onBlur={() => blur("fname")} error={errors.fname}
@@ -175,6 +196,7 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Last name"
+              icon={I.person}
               hint="Your last name"
               value={userlname}
               onChange={chg(setUserlname, "lname", clean.name)} onBlur={() => blur("lname")} error={errors.lname}
@@ -184,6 +206,7 @@ function Volunteer({ open, onClose }) {
             <RegField
               label="Email"
               type="email"
+              icon={I.email}
               hint="Email address used to sign in"
               value={useremail}
               onChange={chg(setEmail, "email")} onBlur={() => blur("email")} error={errors.email}
@@ -200,6 +223,7 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Mobile Number"
+              icon={I.phone}
               hint="10-digit mobile number" inputProps={{ inputMode: "numeric", maxLength: 10 }}
               value={usermobile}
               onChange={chg(setMobile, "mobile", clean.digits)} onBlur={() => blur("mobile")} error={errors.mobile}
@@ -208,7 +232,8 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Number Of Hours"
-              hint="Hours you can volunteer"
+              icon={I.time}
+              hint="Hours you can volunteer" inputProps={{ inputMode: "numeric", maxLength: 3 }}
               value={no_of_hours}
               onChange={chg(setNOH, "hours", clean.hours)} onBlur={() => blur("hours")} error={errors.hours}
             />
@@ -218,6 +243,7 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="Qualification"
+              icon={I.school}
               hint="Highest qualification"
               value={qualification}
               onChange={chg(setQualification, "qualification")} onBlur={() => blur("qualification")} error={errors.qualification}
@@ -230,9 +256,10 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="Country"
+              icon={I.country}
               hint="Country you live in"
               value={country}
-              onChange={(e) => { handleCountryChange(e); clr("country"); }} error={errors.country}
+              onChange={handleCountryChange} error={errors.country}
             >
               {Object.keys(countryStateData).map((countryName) => (
                 <MenuItem key={countryName} value={countryName}>
@@ -244,6 +271,7 @@ function Volunteer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="State"
+              icon={I.place}
               hint={country ? "State / province" : "Select a country first"}
               value={state}
               onChange={chg(setState, "state")} error={errors.state}
@@ -259,13 +287,16 @@ function Volunteer({ open, onClose }) {
 
           {/* Documents */}
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="PAN Card" onChange={(e) => { setPancard(e.target.files[0]); clr("pan"); }} error={errors.pan} />
+            <RegFile label="PAN Card" required hint="PDF, JPG or PNG, max 5 MB" accept={DOC_TYPES}
+              value={pancard} onChange={pickDoc("pan", setPancard, DOC_TYPES, "PAN card")} error={errors.pan} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="Aadhaar Card" onChange={(e) => { setAadhar(e.target.files[0]); clr("aadhaar"); }} error={errors.aadhaar} />
+            <RegFile label="Aadhaar Card" required hint="PDF, JPG or PNG, max 5 MB" accept={DOC_TYPES}
+              value={Adhar} onChange={pickDoc("aadhaar", setAadhar, DOC_TYPES, "Aadhaar card")} error={errors.aadhaar} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="Resume" onChange={(e) => { setResume(e.target.files[0]); clr("resume"); }} error={errors.resume} />
+            <RegFile label="Resume" required hint="PDF, DOC or DOCX, max 5 MB" accept={RESUME_TYPES}
+              value={resume} onChange={pickDoc("resume", setResume, RESUME_TYPES, "Resume")} error={errors.resume} />
           </Grid>
 
           {/* Address & purpose */}
@@ -296,7 +327,7 @@ function Volunteer({ open, onClose }) {
         <Button onClick={onClose} color="secondary">
           Cancel
         </Button>
-        <Button onClick={handleSubmit} color="primary">
+        <Button onClick={handleSubmit} color="primary" disabled={loading}>
           Register
         </Button>
       </DialogActions>

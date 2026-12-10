@@ -89,10 +89,10 @@ function ForgetPassword() {
               </div>
             </Grid>
             <Grid item xs={12}>
-              <button type="submit" disabled={loading}>
+              <a type="submit" disabled={loading}>
                 Send Link
                 <FontAwesomeIcon icon={faEnvelope} style={{ marginLeft: '8px', color: 'white' }} />
-              </button>
+              </a>
             </Grid>
           </Grid>
         </form>

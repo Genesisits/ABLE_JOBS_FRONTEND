@@ -23,7 +23,6 @@ import Button from "@mui/material/Button";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import Switch from "@mui/material/Switch";
-import Tooltip from "@mui/material/Tooltip"; // Import Tooltip
 import axios from "axios";
 import useDocumentViewer from "./DocumentViewer";
 
@@ -137,70 +136,25 @@ export default function Volunteers() {
                                 }}
                               >
                                 {/* Tooltip for Aadhar image */}
-                                <Tooltip title="Aadhar" arrow>
-                                  <button
-                                    onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}
-                                    style={{
-                                      padding: "0",
-                                      border: "none",
-                                      background: "none",
-                                      margin: "0",
-                                    }}
-                                  >
+                                <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}>
                                     <img
                                       src={Aadhar}
-                                      style={{
-                                        width: "25px",
-                                        height: "25px",
-                                        margin: "0",
-                                      }}
-                                    />
-                                  </button>
-                                </Tooltip>
+                                      
+                                    /> Aadhar</button>
 
                                 {/* Tooltip for Pan image */}
-                                <Tooltip title="Pan" arrow>
-                                  <button
-                                    onClick={() => openDoc(row.pan_card, "PAN Card")}
-                                    style={{
-                                      padding: "0",
-                                      border: "none",
-                                      background: "none",
-                                      margin: "0",
-                                    }}
-                                  >
+                                <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.pan_card, "PAN Card")}>
                                     <img
                                       src={Pancard}
-                                      style={{
-                                        width: "25px",
-                                        height: "25px",
-                                        margin: "0",
-                                      }}
-                                    />
-                                  </button>
-                                </Tooltip>
+                                      
+                                    /> Pan</button>
 
                                 {/* Tooltip for Resume image */}
-                                <Tooltip title="Resume" arrow>
-                                  <button
-                                    onClick={() => openDoc(row.resume, "Resume")}
-                                    style={{
-                                      padding: "0",
-                                      border: "none",
-                                      background: "none",
-                                      margin: "0",
-                                    }}
-                                  >
+                                <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.resume, "Resume")}>
                                     <img
                                       src={Resume}
-                                      style={{
-                                        width: "25px",
-                                        height: "25px",
-                                        margin: "0",
-                                      }}
-                                    />
-                                  </button>
-                                </Tooltip>
+                                      
+                                    /> Resume</button>
                               </div>
                             </TableCell>
                           );

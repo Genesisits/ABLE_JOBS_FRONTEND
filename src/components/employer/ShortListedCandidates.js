@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import Switch from "@mui/material/Switch";
 import CloseIcon from "@mui/icons-material/Close";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import GroupsIcon from "@mui/icons-material/Groups";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import axios from "axios";
 import { USE_DEMO_DATA, DEMO_SHORTLISTED } from "./demoData";
 import VideoResumePlayerDialog from "./VideoResumePlayerDialog";
@@ -133,38 +134,33 @@ export default function ShortListedCandidates({ open, onClose, jobCode }) {
                 <div className="sc-actions">
                   <button
                     type="button"
-                    className="sc-act"
+                    className="sc-act ajh-text-btn"
                     onClick={() => handleOpenPdf(candidate)}
                     disabled={!candidate.resume_url}
                     title={candidate.resume_url ? "View resume" : "No resume"}
                     aria-label="View resume"
                   >
-                    <VisibilityIcon />
+                    <VisibilityIcon fontSize="small" /> Resume
                   </button>
                   <button
                     type="button"
-                    className="sc-act"
+                    className="sc-act ajh-text-btn"
                     onClick={() => handleOpenVideo(candidate)}
                     disabled={!candidate.video_resume_url}
                     title={candidate.video_resume_url ? "Watch video resume" : "No video resume"}
                     aria-label="Watch video resume"
                   >
-                    <PlayArrowIcon />
+                    <PlayArrowIcon fontSize="small" /> Video
                   </button>
-                  <label className={`sc-onboard${candidate.onboarded_status ? " is-done" : ""}`}>
-                    <Switch
-                      checked={!!candidate.onboarded_status}
-                      onChange={() => handleActive(candidate)}
-                      inputProps={{ "aria-label": "Onboard candidate" }}
-                      size="small"
-                      disabled={!!candidate.onboarded_status}
-                      sx={{
-                        "& .MuiSwitch-switchBase.Mui-checked": { color: "#3a0ca3" },
-                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "#3a0ca3" },
-                      }}
-                    />
-                    {candidate.onboarded_status ? "Onboarded" : "Onboard"}
-                  </label>
+                  <button
+                    type="button"
+                    className={`sc-act ajh-text-btn${candidate.onboarded_status ? " is-done" : ""}`}
+                    onClick={() => handleActive(candidate)}
+                    disabled={!!candidate.onboarded_status}
+                  >
+                    {candidate.onboarded_status ? <CheckCircleIcon fontSize="small" /> : <HowToRegIcon fontSize="small" />}
+                    {candidate.onboarded_status ? " Onboarded" : " Onboard"}
+                  </button>
                 </div>
               </div>
             ))

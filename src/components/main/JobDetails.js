@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import "./jobdetails.css";
 
 const formatSalary = (value) => {
@@ -58,7 +58,8 @@ export default function JobDetails({ job, onApply }) {
 
       <section className="jd-description">
         <h3>Description</h3>
-        <p>{job.description}</p>
+        <p className="jd-desc-short">{job.description}</p>
+        <Link to="/alljobs" className="jd-know-more">Know more</Link>
       </section>
 
       <dl className="jd-info">

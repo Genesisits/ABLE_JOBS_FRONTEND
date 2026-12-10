@@ -23,7 +23,6 @@ import StarIcon from "@mui/icons-material/Star";
 import BoltIcon from "@mui/icons-material/Bolt";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import CorporateFareIcon from "@mui/icons-material/CorporateFare";
@@ -66,15 +65,15 @@ function Findjob({ closeModal }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [companyQuery, setCompanyQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
-  const [uniqueCompanies, setUniqueCompanies] = useState([]);
-  const [uniqueLocations, setUniqueLocations] = useState([]);
+  const [, setUniqueCompanies] = useState([]);
+  const [, setUniqueLocations] = useState([]);
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [skillsQuery, setSkillsQuery] = useState("");
-  const [uniqueSkills, setUniqueSkills] = useState([]);
+  const [, setUniqueSkills] = useState([]);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null); // State for the selected resume file
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
@@ -385,57 +384,51 @@ function Findjob({ closeModal }) {
             <input
               type="text"
               title=""
-              list="company-options"
               placeholder="Type or select a company"
               aria-label="Company"
               value={companyQuery}
               onChange={(e) => setCompanyQuery(e.target.value)}
             />
-            <KeyboardArrowDownIcon />
+            {companyQuery && (
+              <button type="button" className="ajh-clear" aria-label="Clear" onClick={() => setCompanyQuery("")}>
+                <CloseIcon fontSize="small" />
+              </button>
+            )}
           </label>
-          <datalist id="company-options">
-            {uniqueCompanies.map((company, index) => (
-              <option key={index} value={company} />
-            ))}
-          </datalist>
 
           <label className="ajh-field" title="">
             <PlaceIcon />
             <input
               type="text"
               title=""
-              list="location-options"
               placeholder="Type or select a location"
               aria-label="Location"
               value={locationQuery}
               onChange={(e) => setLocationQuery(e.target.value)}
             />
-            <KeyboardArrowDownIcon />
+            {locationQuery && (
+              <button type="button" className="ajh-clear" aria-label="Clear" onClick={() => setLocationQuery("")}>
+                <CloseIcon fontSize="small" />
+              </button>
+            )}
           </label>
-          <datalist id="location-options">
-            {uniqueLocations.map((location, index) => (
-              <option key={index} value={location} />
-            ))}
-          </datalist>
 
           <label className="ajh-field" title="">
             <StarIcon />
             <input
               type="text"
               title=""
-              list="skills-options"
               placeholder="Type or select a skill/Designation"
               aria-label="Skill or designation"
               value={skillsQuery}
               onChange={(e) => setSkillsQuery(e.target.value)}
             />
-            <KeyboardArrowDownIcon />
+            {skillsQuery && (
+              <button type="button" className="ajh-clear" aria-label="Clear" onClick={() => setSkillsQuery("")}>
+                <CloseIcon fontSize="small" />
+              </button>
+            )}
           </label>
-          <datalist id="skills-options">
-            {uniqueSkills.map((skill, index) => (
-              <option key={index} value={skill} />
-            ))}
-          </datalist>
 
           <button type="button" className="ajh-btn">
             <SearchIcon /> Search

@@ -1,803 +1,462 @@
-import React, { useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
+import React, { useState, useRef, useEffect } from "react";
 import "./register.css";
 import { useNavigate } from "react-router-dom";
-import { CenterPopup } from "../components/notify/Notify";
 import axios from "axios";
-import { List, ListItem, Chip, Checkbox } from "@mui/material";
-import { Add, Label } from "@mui/icons-material";
-import { REGISTER } from "../endpoints";
-import { RegDialogTitle, RegField, RegSelect, RegPassword, Hint, useIsMobile } from "./FormParts";
-import Box from "@mui/material/Box";
-import Stepper from "@mui/material/Stepper";
-import Step from "@mui/material/Step";
-import StepLabel from "@mui/material/StepLabel";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-import TextField from "@mui/material/TextField";
-import AddIcon from "@mui/icons-material/Add";
-import Paper from "@mui/material/Paper";
-import { CircularProgress } from "@mui/material";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import Check from "@mui/icons-material/Check";
-import Radio from "@mui/material/Radio";
-import RadioGroup from "@mui/material/RadioGroup";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormControl from "@mui/material/FormControl";
-import Autocomplete from "@mui/material/Autocomplete";
-import FormLabel from "@mui/material/FormLabel";
-import StepConnector, {
-  stepConnectorClasses,
-} from "@mui/material/StepConnector";
-import { styled } from "@mui/material/styles";
-import PropTypes from "prop-types";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import {
-  CountryDropdown,
-  StateDropdown,
-  CityDropdown,
-  LanguageDropdown,
-  PhoneInput,
-} from "react-country-state-dropdown";
-
-import {
-  CitySelect,
-  CountrySelect,
-  StateSelect,
-  LanguageSelect,
-} from "react-country-state-city";
-
-import "react-country-state-city/dist/react-country-state-city.css";
-
 import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   MenuItem,
   Grid,
-  IconButton,
+  Chip,
+  Checkbox,
+  Autocomplete,
+  Box,
+  Stepper,
+  Step,
+  StepLabel,
+  StepConnector,
+  Button,
+  Typography,
+  CircularProgress,
+  FormControlLabel,
 } from "@mui/material";
-import { Padding, Password } from "@mui/icons-material";
-import { ThemeConsumer } from "styled-components";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { Select } from "@mui/material";
-import { blue } from "@mui/material/colors";
-import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { InputAdornment } from "@mui/material";
-import { V, clean } from "./validation";
+import { stepConnectorClasses } from "@mui/material/StepConnector";
+import { styled } from "@mui/material/styles";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import Check from "@mui/icons-material/Check";
+import PropTypes from "prop-types";
+import { CenterPopup } from "../components/notify/Notify";
+import { REGISTER } from "../endpoints";
+import VideoResumeField from "../components/Employee/VideoResumeField";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import DescriptionIcon from "@mui/icons-material/Description";
+import CloseIcon from "@mui/icons-material/Close";
+import {
+  RegDialogTitle,
+  RegField,
+  RegSelect,
+  RegPassword,
+  RegDate,
+  RegChoice,
+  I,
+  useIsMobile,
+} from "./FormParts";
+import { V, clean, toISODate, useFieldErrors, parseServerError, focusFirstError } from "./validation";
 
-const QontoConnector = styled(StepConnector)(({ theme }) => ({
+/* ----------------------------- stepper look ----------------------------- */
+const QontoConnector = styled(StepConnector)(() => ({
   [`&.${stepConnectorClasses.alternativeLabel}`]: {
     top: 10,
     left: "calc(-50% + 16px)",
     right: "calc(50% + 16px)",
   },
-  [`&.${stepConnectorClasses.active}`]: {
-    [`& .${stepConnectorClasses.line}`]: {
-      borderColor: "#784af4",
-    },
-  },
-  [`&.${stepConnectorClasses.completed}`]: {
-    [`& .${stepConnectorClasses.line}`]: {
-      borderColor: "#784af4",
-    },
-  },
-  [`& .${stepConnectorClasses.line}`]: {
-    borderColor: "#eaeaf0",
-    borderTopWidth: 3,
-    borderRadius: 1,
-  },
+  [`&.${stepConnectorClasses.active}`]: { [`& .${stepConnectorClasses.line}`]: { borderColor: "#784af4" } },
+  [`&.${stepConnectorClasses.completed}`]: { [`& .${stepConnectorClasses.line}`]: { borderColor: "#784af4" } },
+  [`& .${stepConnectorClasses.line}`]: { borderColor: "#eaeaf0", borderTopWidth: 3, borderRadius: 1 },
 }));
 
-const QontoStepIconRoot = styled("div")(({ theme, ownerState }) => ({
+const QontoStepIconRoot = styled("div")(({ ownerState }) => ({
   color: ownerState && ownerState.active ? "#0b2a6f" : "#c5d0ea",
   display: "flex",
   height: 22,
   alignItems: "center",
-  "& .QontoStepIcon-completedIcon": {
-    color: "#784af4",
-    zIndex: 1,
-    fontSize: 18,
-  },
-  "& .QontoStepIcon-circle": {
-    width: 8,
-    height: 8,
-    borderRadius: "50%",
-    backgroundColor: "currentColor",
-  },
+  "& .QontoStepIcon-completedIcon": { color: "#784af4", zIndex: 1, fontSize: 18 },
+  "& .QontoStepIcon-circle": { width: 8, height: 8, borderRadius: "50%", backgroundColor: "currentColor" },
 }));
 
 function QontoStepIcon(props) {
   const { active, completed, className } = props;
   return (
     <QontoStepIconRoot ownerState={{ active }} className={className}>
-      {completed ? (
-        <Check className="QontoStepIcon-completedIcon" />
-      ) : (
-        <div className="QontoStepIcon-circle" />
-      )}
+      {completed ? <Check className="QontoStepIcon-completedIcon" /> : <div className="QontoStepIcon-circle" />}
     </QontoStepIconRoot>
   );
 }
-
 QontoStepIcon.propTypes = {
   active: PropTypes.bool,
   className: PropTypes.string,
   completed: PropTypes.bool,
 };
 
-const steps = [
-  "Basic Details",
-  "Education",
-  "Work Experience",
-  "Skills",
-  "Special Considerations",
-];
+const steps = ["Basic Details", "Education", "Work Experience", "Skills", "Special Considerations", "Resume"];
+const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
+/* ------------------------------- option lists ------------------------------ */
 const allstates = [
-  {
-    state_id: "1",
-    state_name: "Andaman and Nicobar Islands",
-    country_id: "101",
-  },
-  { state_id: "2", state_name: "Andhra Pradesh", country_id: "101" },
-  { state_id: "3", state_name: "Arunachal Pradesh", country_id: "101" },
-  { state_id: "4", state_name: "Assam", country_id: "101" },
-  { state_id: "5", state_name: "Bihar", country_id: "101" },
-  { state_id: "6", state_name: "Chandigarh", country_id: "101" },
-  { state_id: "7", state_name: "Chhattisgarh", country_id: "101" },
-  { state_id: "8", state_name: "Dadra and Nagar Haveli", country_id: "101" },
-  { state_id: "9", state_name: "Daman and Diu", country_id: "101" },
-  { state_id: "10", state_name: "Delhi", country_id: "101" },
-  { state_id: "11", state_name: "Goa", country_id: "101" },
-  { state_id: "12", state_name: "Gujarat", country_id: "101" },
-  { state_id: "13", state_name: "Haryana", country_id: "101" },
-  { state_id: "14", state_name: "Himachal Pradesh", country_id: "101" },
-  { state_id: "15", state_name: "Jammu and Kashmir", country_id: "101" },
-  { state_id: "16", state_name: "Jharkhand", country_id: "101" },
-  { state_id: "17", state_name: "Karnataka", country_id: "101" },
-  { state_id: "18", state_name: "Kenmore", country_id: "101" },
-  { state_id: "19", state_name: "Kerala", country_id: "101" },
-  { state_id: "20", state_name: "Lakshadweep", country_id: "101" },
-  { state_id: "21", state_name: "Madhya Pradesh", country_id: "101" },
-  { state_id: "22", state_name: "Maharashtra", country_id: "101" },
-  { state_id: "23", state_name: "Manipur", country_id: "101" },
-  { state_id: "24", state_name: "Meghalaya", country_id: "101" },
-  { state_id: "25", state_name: "Mizoram", country_id: "101" },
-  { state_id: "26", state_name: "Nagaland", country_id: "101" },
-  { state_id: "27", state_name: "Narora", country_id: "101" },
-  { state_id: "28", state_name: "Natwar", country_id: "101" },
-  { state_id: "29", state_name: "Odisha", country_id: "101" },
-  { state_id: "30", state_name: "Paschim Medinipur", country_id: "101" },
-  { state_id: "31", state_name: "Pondicherry", country_id: "101" },
-  { state_id: "32", state_name: "Punjab", country_id: "101" },
-  { state_id: "33", state_name: "Rajasthan", country_id: "101" },
-  { state_id: "34", state_name: "Sikkim", country_id: "101" },
-  { state_id: "35", state_name: "Tamil Nadu", country_id: "101" },
-  { state_id: "36", state_name: "Telangana", country_id: "101" },
-  { state_id: "37", state_name: "Tripura", country_id: "101" },
-  { state_id: "38", state_name: "Uttar Pradesh", country_id: "101" },
-  { state_id: "39", state_name: "Uttarakhand", country_id: "101" },
-  { state_id: "40", state_name: "Vaishali", country_id: "101" },
-  { state_id: "41", state_name: "West Bengal", country_id: "101" },
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+  "Chhattisgarh", "Dadra and Nagar Haveli", "Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+  "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep",
+  "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Pondicherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
+  "West Bengal",
 ];
 
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
+/* value = what is saved (unchanged), name = what the person sees */
+const disabilities = [
+  { value: "Blindness", name: "Blindness" },
+  { value: "Low vision", name: "Low vision" },
+  { value: "Leprosoy cured persons", name: "Leprosy cured persons" },
+  { value: "Locomotor Disability", name: "Locomotor Disability" },
+  { value: "Intellectual Disability", name: "Intellectual Disability" },
+  { value: "Cerebral Palsy", name: "Cerebral Palsy" },
+  { value: "Specific Learning Disabilities", name: "Specific Learning Disabilities" },
+  { value: "Mental Illness", name: "Mental Illness" },
+  { value: "Speech and Language disability", name: "Speech and Language disability" },
+  { value: "Hearing Impairment(Deaf and Hard of Hearing)", name: "Hearing Impairment (Deaf and Hard of Hearing)" },
+  { value: "Muscular Dystrophy", name: "Muscular Dystrophy" },
+  { value: "Dwarfism", name: "Dwarfism" },
+  { value: "Acid Attack Victim", name: "Acid Attack Victim" },
+  { value: "Parkinson disease", name: "Parkinson's disease" },
+  { value: "Multiple Sclerosis", name: "Multiple Sclerosis" },
+  { value: "Thalassemia", name: "Thalassemia" },
+  { value: "Hemophilia", name: "Hemophilia" },
+  { value: "Sickle Cell disease", name: "Sickle Cell disease" },
+  { value: "Autism Spectrum Disorder", name: "Autism Spectrum Disorder" },
+  { value: "Chronic Neurological conditions", name: "Chronic Neurological conditions" },
+  { value: "Multiple Disabililties including Deaf, Blindess", name: "Multiple disabilities including Deaf-Blindness" },
+  { value: "Down Syndrome", name: "Down Syndrome" },
+  { value: "Epilepsy", name: "Epilepsy" },
+  { value: "Spinal Cord Injury", name: "Spinal Cord Injury" },
+  { value: "Others", name: "Others" },
+];
+
+const skillOptions = [
+  "React", "HTML", "CSS", "JavaScript", ".NET", "Java", "Python", "Angular",
+  "Vue.js", "Ruby", "PHP", "C++", "C#", "Node.js",
+];
+
+/* Specialization choices for every education level.  "Other" opens a text box. */
+const OTHER = "Other";
+const SPECIALIZATIONS = {
+  SSC: ["SSC (State Board)", "CBSE", "ICSE", "NIOS (Open School)", "IGCSE / IB"],
+  Intermediate: [
+    "MPC (Maths, Physics, Chemistry)", "BiPC (Biology, Physics, Chemistry)", "MEC (Maths, Economics, Commerce)",
+    "CEC (Civics, Economics, Commerce)", "HEC (History, Economics, Civics)", "Vocational", "CBSE (Class 12)", "NIOS (Class 12)",
+  ],
+  Diploma: [
+    "Computer Science / IT", "Electronics & Communication (ECE)", "Electrical & Electronics (EEE)", "Mechanical",
+    "Civil", "Automobile", "Pharmacy", "Hotel Management", "Fashion / Interior Design",
+  ],
+  ITI: [
+    "Electrician", "Fitter", "Welder", "Turner", "Machinist", "Mechanic (Motor Vehicle)",
+    "Mechanic (Diesel)", "Plumber", "COPA (Computer Operator)", "Draughtsman (Civil / Mechanical)", "Wireman",
+  ],
+  "B.Tech/BE/Degree": [
+    "Computer Science (CSE)", "Information Technology (IT)", "Electronics & Communication (ECE)", "Electrical (EEE)",
+    "Mechanical", "Civil", "B.Sc", "B.Com", "BA", "BBA", "BCA", "B.Pharmacy",
+  ],
+  "M.Tech/PG": ["M.Tech", "MBA", "MCA", "M.Sc", "M.Com", "MA", "M.Pharmacy"],
+  Doctorate: ["Engineering", "Science", "Management", "Arts / Humanities", "Medicine"],
+};
+const specLabel = (level) =>
+  level === "SSC" ? "Board" : level === "ITI" ? "Trade" : level === "Intermediate" ? "Group / Stream" : "Specialization";
+const specHint = (level) =>
+  level === "SSC" ? "Your board, e.g. CBSE or State" : level === "ITI" ? "Your ITI trade" : "Subject or stream";
+
+const newEducation = (degree_level) => ({
+  degree_level, college: "", percentage: "", field_of_study: "", spec_choice: "", startDate: null, endDate: null,
+});
+const newExperience = () => ({
+  jobTitle: "", companyname: "", location: "", startDate: null, endDate: null, employmentType: "",
 });
 
-// A education row counts as "empty" when the user has not typed anything in it
+/* A row counts as "empty" when nothing has been typed in it. */
 const isRowEmpty = (e) =>
-  !String(e.college).trim() &&
-  !String(e.percentage).trim() &&
-  !e.startDate &&
-  !e.endDate &&
-  !String(e.field_of_study).trim();
+  !e.spec_choice && !String(e.college).trim() && !String(e.percentage).trim() && !e.startDate && !e.endDate && !String(e.field_of_study).trim();
 
-// Red message shown directly below a field
-const FieldError = ({ msg }) =>
-  msg ? (
-    <div
-      role="alert"
-      style={{ color: "#d32f2f", fontSize: "0.75rem", lineHeight: 1.3, marginTop: 4, textAlign: "left" }}
-    >
-      {msg}
-    </div>
-  ) : null;
+/* backend field name -> form field key */
+const SERVER_FIELDS = {
+  first_name: "fname",
+  last_name: "lname",
+  email: "email",
+  password: "password",
+  mobile_number: "mobile",
+  state: "state",
+  address: "address",
+  skills: "skills",
+  availability_of_work: "type",
+  disability: "disability",
+  disabilityPercentage: "disabilityPct",
+  languages_known: "languages",
+  resume: "resume",
+  video_resume: "video",
+};
+
+/* which wizard step a field key lives on */
+const stepOfKey = (k) => {
+  if (k.startsWith("edu_")) return 1;
+  if (k.startsWith("exp_") || k === "workStatus") return 2;
+  if (k === "skills") return 3;
+  if (["type", "disability", "disabilityPct", "languages"].includes(k)) return 4;
+  if (["resume", "video"].includes(k)) return 5;
+  return 0;
+};
 
 function Employeeregister({ open, onClose }) {
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const scrollRef = useRef(null);
+
   const [isLoading, setisLoading] = useState(false);
-  const skillOptions = [
-    "React",
-    "HTML",
-    "CSS",
-    "JavaScript",
-    ".NET",
-    "Java",
-    "Python",
-    "Angular",
-    "Vue.js",
-    "Ruby",
-    "PHP",
-    "C++",
-    "C#",
-    "Node.js",
-  ];
-  const [userfname, setUserfname] = useState("");
-  const [confirmation, setConfirm] = useState(false);
-  const [confirmError, setConfirmError] = useState("");
-  const [userlname, setUserlname] = useState("");
-  const [filename, setFilename] = useState([]);
-  const [companyname, setCompanyname] = useState("");
-  const [schoolname, setSchoolname] = useState("");
-  const [confirmMessage, setConfirmMessage] = useState("");
   const [activeStep, setActiveStep] = useState(0);
-  const [skipped, setSkipped] = useState(new Set());
-  const [country, setCountry] = useState(null);
-  const [employmentType, setEmploymentType] = useState(0);
-  const [endDate, setEndDate] = useState("");
-  const [state, setState] = useState(null);
-  const [languages_known, setLanguagesknow] = useState("");
+
+  // step 1
+  const [userfname, setUserfname] = useState("");
+  const [userlname, setUserlname] = useState("");
   const [useremail, setEmail] = useState("");
-  const [usermobile, setMobile] = useState("");
-  const [useraddress, setAddress] = useState("");
-  const [education1, setEducation1] = useState("");
-  const [education2, setEducation2] = useState("");
-  const [education3, setEducation3] = useState("");
-  const [education4, setEducation4] = useState("");
   const [userpassword, setPassword] = useState("");
-  const [type, setType] = useState("");
-  const [location, setLocation] = useState("");
-  const [schoolpercentage, setSchoolpercentage] = useState("");
-  const [startDate, setStartDate] = useState(new Date());
-  const [intercollege, setIntercollege] = useState("");
-  const [interpercentage, setInterpercentage] = useState("");
-  const [graduationcollege, setGraduationcollege] = useState("");
-  const [educationLevel, setEducationLevel] = useState("");
-  const [specialization, setSpecialization] = useState("");
-  const [selectedValue, setSelectedValue] = React.useState("Fresher");
+  const [usermobile, setMobile] = useState("");
+  const [state, setState] = useState("");
+  const [useraddress, setAddress] = useState("");
+  // step 2
+  const [educations, setEducations] = useState([
+    newEducation("SSC"),
+    newEducation("Intermediate"),
+    newEducation("Diploma"),
+    newEducation("ITI"),
+    newEducation("B.Tech/BE/Degree"),
+    newEducation("M.Tech/PG"),
+    newEducation("Doctorate"),
+  ]);
+  // step 3
   const [selectedOption, setSelectedOption] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filteredSkills, setFilteredSkills] = useState(skillOptions);
+  const [experienceList, setExperienceList] = useState([newExperience()]);
+  // step 4
   const [selectedSkills, setSelectedSkills] = useState([]);
-  const [additionalSkills, setAdditionalSkills] = useState("");
-  const [disabilitypercentage, setDisabilitypercentage] = useState("");
-  const [disability, setDisability] = useState("");
-  const [file, setFile] = useState(null);
-  const [willingToRelocate, setWillingToRelocate] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  // step 5
+  const [type, setType] = useState("");
+  const [disability, setDisability] = useState("");
+  const [disabilitypercentage, setDisabilitypercentage] = useState("");
+  const [languages_known, setLanguagesknow] = useState("");
+  const [willingToRelocate, setWillingToRelocate] = useState(false);
+  // step 6
+  const [resumeFile, setResumeFile] = useState(null);
+  const [videoFile, setVideoFile] = useState(null);
+  const pdfInputRef = useRef(null);
+
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
-  const [error, setError] = useState(null);
-  const [errorRadio, setErrorRadio] = useState(null);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const clearErr = (key) =>
-    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
-  const [educations, setEducations] = useState([
-    {
-      degree_level: "SSC",
-      college: "",
-      percentage: "",
-      field_of_study: "",
-      startDate: "",
-      endDate: "",
-    },
-    {
-      degree_level: "Intermediate",
-      college: "",
-      percentage: "",
-      field_of_study: "",
-      startDate: "",
-      endDate: "",
-    },
-    {
-      degree_level: "B.Tech/BE/Degree",
-      college: "",
-      percentage: "",
-      field_of_study: "",
-      startDate: "",
-      endDate: "",
-    },
-    {
-      degree_level: "M.Tech/PG",
-      college: "",
-      percentage: "",
-      field_of_study: "",
-      startDate: "",
-      endDate: "",
-    },
-    {
-      degree_level: "Doctorate",
-      college: "",
-      percentage: "",
-      field_of_study: "",
-      startDate: "",
-      endDate: "",
-    },
-  ]);
 
-  const handleSkillAdd = (newSkill) => {
-    clearErr("skills");
-    if (newSkill && !selectedSkills.includes(newSkill)) {
-      setSelectedSkills([...selectedSkills, newSkill]);
+  /* ------------------------------ validation ------------------------------ */
+  // Only the fields of the step being shown are checked.
+  const pendingSkill = inputValue.trim();
+  const getErrors = () => {
+    const e = {};
+    if (activeStep === 0) {
+      e.fname = V.name(userfname, "First name");
+      e.lname = V.name(userlname, "Last name");
+      e.email = V.email(useremail);
+      e.password = V.password(userpassword);
+      e.mobile = V.mobile(usermobile);
+      e.state = V.req(state, "State");
+      e.address = V.min(useraddress, "Address", 5);
     }
+    if (activeStep === 1) {
+      educations.forEach((ed, i) => {
+        if (i > 0 && isRowEmpty(ed)) return; // optional levels may stay empty
+        e[`edu_${i}_college`] = V.req(ed.college, "School / college name");
+        e[`edu_${i}_percentage`] = V.percent(ed.percentage, "Percentage");
+        e[`edu_${i}_spec`] = ed.spec_choice === OTHER ? V.req(ed.field_of_study, "Specialization") : undefined;
+        e[`edu_${i}_startDate`] = V.date(ed.startDate, "Start date");
+        e[`edu_${i}_endDate`] =
+          V.date(ed.endDate, "End date") ||
+          (ed.startDate && ed.endDate && ed.endDate <= ed.startDate ? "End date must be after the start date." : undefined);
+      });
+    }
+    if (activeStep === 2) {
+      e.workStatus = !selectedOption ? "Please choose Fresher or Experienced." : undefined;
+      if (selectedOption === "Experienced") {
+        experienceList.forEach((x, i) => {
+          e[`exp_${i}_jobTitle`] = V.req(x.jobTitle, "Job title");
+          e[`exp_${i}_companyname`] = V.req(x.companyname, "Company name");
+          e[`exp_${i}_location`] = V.req(x.location, "Location");
+          e[`exp_${i}_startDate`] = V.date(x.startDate, "Start date");
+          e[`exp_${i}_endDate`] =
+            V.date(x.endDate, "End date") ||
+            (x.startDate && x.endDate && x.endDate <= x.startDate ? "End date must be after the start date." : undefined);
+          e[`exp_${i}_employmentType`] = V.req(x.employmentType, "Employment type");
+        });
+      }
+    }
+    if (activeStep === 3) {
+      e.skills = selectedSkills.length === 0 && !pendingSkill ? "Please add at least one skill." : undefined;
+    }
+    if (activeStep === 4) {
+      e.type = V.req(type, "Availability of work");
+      e.disability = V.req(disability, "Disability type");
+      e.languages = V.req(languages_known, "Languages");
+      e.disabilityPct = V.percent(disabilitypercentage, "Disability percentage", false);
+    }
+    return e;
   };
+  const { errors, setErrors, clr, blur, submit } = useFieldErrors(getErrors);
 
-  const disabilities = [
-    { id: "1", name: "Blindness", abbreviation: "Blindness" },
-    { id: "2", name: "Low vision", abbreviation: "Low vision" },
-    {
-      id: "3",
-      name: "Leprosoy cured persons",
-      abbreviation: "Leprosoy cured persons",
-    },
-    {
-      id: "4",
-      name: "Locomotor Disability",
-      abbreviation: "Locomotor Disability",
-    },
-    {
-      id: "5",
-      name: "Intellectual Disability",
-      abbreviation: "Intellectual Disability",
-    },
-    { id: "6", name: "Cerebral Palsy", abbreviation: "Cerebral Palsy" },
-    {
-      id: "7",
-      name: "Specific Learning Disabilities",
-      abbreviation: "Specific Learning Disabilities",
-    },
-    { id: "8", name: "Mental Illness", abbreviation: "Mental Illness" },
-    { id: "9", name: "Cerebral Palsy", abbreviation: "Cerebral Palsy" },
-    {
-      id: "10",
-      name: "Specific Learning Disabilities",
-      abbreviation: "Specific Learning Disabilities",
-    },
-    {
-      id: "11",
-      name: "Speech and Language disability",
-      abbreviation: "Speech and Language disability",
-    },
-    {
-      id: "12",
-      name: "Hearing Impairment(Deaf and Hard of Hearing)",
-      abbreviation: "Hearing Impairment(Deaf and Hard of Hearing)",
-    },
-    {
-      id: "12",
-      name: "Muscular Dystrophy",
-      abbreviation: "Muscular Dystrophy",
-    },
-    { id: "13", name: "Dwarfism", abbreviation: "Dwarfism" },
-    {
-      id: "14",
-      name: "Acid Attack Victim",
-      abbreviation: "Acid Attack Victim",
-    },
-    { id: "15", name: "Parkinson disease", abbreviation: "Parkinson disease" },
-    {
-      id: "16",
-      name: "Multiple Sclerosis",
-      abbreviation: "Multiple Sclerosis",
-    },
-    { id: "17", name: "Thalassemia", abbreviation: "Thalassemia" },
-    { id: "18", name: "Hemophilia", abbreviation: "Hemophilia" },
-    {
-      id: "19",
-      name: "Sickle Cell disease",
-      abbreviation: "Sickle Cell disease",
-    },
-    {
-      id: "20",
-      name: "Autism Spectrum Disorder",
-      abbreviation: "Autism Spectrum Disorder",
-    },
-    {
-      id: "21",
-      name: "Chronic Neurological conditions",
-      abbreviation: "Chronic Neurological conditions",
-    },
-    {
-      id: "22",
-      name: "Multiple Disabililties including Deaf, Blindess",
-      abbreviation: "Multiple Disabililties including Deaf, Blindess",
-    },
-    { id: "23", name: "Down Syndrome", abbreviation: "Down Syndrome" },
-    { id: "24", name: "Epilepsy", abbreviation: "Epilepsy" },
-    {
-      id: "25",
-      name: "Spinal Cord Injury",
-      abbreviation: "Spinal Cord Injury",
-    },
-    { id: "26", name: "Others", abbreviation: "Others" },
-  ];
+  // always start a new step at the top, with no leftover banner
+  useEffect(() => {
+    if (scrollRef.current && scrollRef.current.scrollTo) scrollRef.current.scrollTo({ top: 0 });
+  }, [activeStep]);
 
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchTerm(value);
+  /* ------------------------------- handlers ------------------------------- */
+  const text = (setter, key, fmt = (v) => v) => (e) => { setter(fmt(e.target.value)); clr(key); };
 
-    const filtered = skillOptions.filter((skill) =>
-      skill.toLowerCase().includes(value.toLowerCase())
+  const changeEducation = (index, field, value) => {
+    setEducations((list) =>
+      list.map((ed, i) => {
+        if (i !== index) return ed;
+        const next = { ...ed, [field]: value };
+        if (field === "startDate" && next.endDate && value && next.endDate <= value) next.endDate = null;
+        return next;
+      })
     );
-    setFilteredSkills(filtered);
+    clr(`edu_${index}_${field}`);
+    if (field === "startDate") clr(`edu_${index}_endDate`);
   };
 
-  const handleSkillSelect = (skill) => {
-    if (!selectedSkills.includes(skill)) {
-      setSelectedSkills([...selectedSkills, skill]);
-    }
-
-    setSearchTerm("");
-  };
-
-  const handleSkillRemove = (skillToRemove) => {
-    setSelectedSkills(
-      selectedSkills.filter((skill) => skill !== skillToRemove)
+  const changeExperience = (index, field, value) => {
+    setExperienceList((list) =>
+      list.map((x, i) => {
+        if (i !== index) return x;
+        const next = { ...x, [field]: value };
+        if (field === "startDate" && next.endDate && value && next.endDate <= value) next.endDate = null;
+        return next;
+      })
     );
+    clr(`exp_${index}_${field}`);
+    if (field === "startDate") clr(`exp_${index}_endDate`);
   };
-  const handleClickShowPassword = () => {
-    setShowPassword(!showPassword);
+  /* Wrong level filled in?  Reset just that section to a blank one. */
+  const clearEducation = (index) => {
+    setEducations((list) => list.map((ed, i) => (i === index ? newEducation(ed.degree_level) : ed)));
+    ["college", "percentage", "spec", "startDate", "endDate"].forEach((f) => clr(`edu_${index}_${f}`));
   };
+  const addExperience = () => setExperienceList((l) => [...l, newExperience()]);
+  const removeExperience = (index) => setExperienceList((l) => l.filter((_, i) => i !== index));
 
-  const handleMouseDownPassword = (event) => {
-    event.preventDefault();
-  };
-  const handleChange = (event) => {
-    setSelectedValue(event.target.value);
-  };
-
-  const handleRadioChange = (event) => {
-    setSelectedOption(event.target.value);
-    setErrorRadio(false);
-  };
-  const [educationFields, setEducationFields] = useState([
-    {
-      schoolname: "",
-      schoolpercentage: "",
-      specialization: "",
-      startDate: null,
-      endDate: null,
-      educationLevel: "",
-    },
-  ]);
-
-  const handleFieldChange = (index, field, value) => {
-    const newFields = [...educationFields];
-    newFields[index][field] = value;
-    setEducationFields(newFields);
+  const addSkills = (list) => {
+    const cleaned = list.map((s) => String(s).trim()).filter(Boolean);
+    setSelectedSkills((prev) => [...new Set([...prev, ...cleaned])]);
+    clr("skills");
   };
 
-  const addEducationField = () => {
-    setEducationFields([
-      ...educationFields,
-      {
-        schoolname: "",
-        schoolpercentage: "",
-        specialization: "",
-        startDate: null,
-        endDate: null,
-        educationLevel: "",
-      },
-    ]);
+  const pickResume = (file) => {
+    if (!file) return;
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (!isPdf) return setErrors((p) => ({ ...p, resume: "Please choose a PDF file." }));
+    if (file.size > MAX_PDF_BYTES) return setErrors((p) => ({ ...p, resume: "Resume is too large (max 5 MB)." }));
+    setResumeFile(file);
+    clr("resume");
   };
-
-  const removeEducationField = (indexToRemove) => {
-    const newFields = educationFields.filter(
-      (_, index) => index !== indexToRemove
-    );
-    setEducationFields(newFields);
-  };
-
-  const educationLevels = [
-    "SSC/X",
-    "Intermediate/12th",
-    "B.Tech/B.E/Degree",
-    "M.Tech/Post Graduate",
-    "Doctorate/Ph.D",
-  ];
-
-  // Education is now mandatory (SSC), so no step can be skipped
-  const isStepOptional = () => false;
-
-  const isStepSkipped = (step) => skipped.has(step);
-
-  const GENERIC_ERR = "Please fix the highlighted fields.";
-  const finishValidation = (errs) => {
-    setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      setError(GENERIC_ERR);
-      return false;
-    }
-    return true;
-  };
-
-  const validateForm = () => {
-    const errs = {};
-    const fe = V.name(userfname, "First name"); if (fe) errs.fname = fe;
-    const le = V.name(userlname, "Last name"); if (le) errs.lname = le;
-    if (!useremail || !/\S+@\S+\.\S+/.test(useremail))
-      errs.email = "A valid email is required.";
-    if (!userpassword || userpassword.length < 6)
-      errs.password = "Password must be at least 6 characters.";
-    if (!usermobile || !/^[6-9]\d{9}$/.test(usermobile))
-      errs.mobile = "A valid 10-digit mobile number is required.";
-    if (!state || state === "Select State") errs.state = "State selection is required.";
-    if (!useraddress.trim()) errs.address = "Address is required.";
-    return finishValidation(errs);
-  };
-
-  // Only SSC (first row) is mandatory. Other levels may stay completely empty,
-  // but if the user starts one, every field of that row must be filled.
-  const validateEducation = () => {
-    const errs = {};
-    for (let i = 0; i < educations.length; i++) {
-      const education = educations[i];
-
-      if (i > 0 && isRowEmpty(education)) continue;
-
-      if (!String(education.college).trim())
-        errs[`edu_${i}_college`] = "School/College name is required.";
-      if (!education.percentage || isNaN(education.percentage))
-        errs[`edu_${i}_percentage`] = "Valid percentage is required.";
-      if (!education.startDate)
-        errs[`edu_${i}_startDate`] = "Start date is required.";
-      if (!education.endDate)
-        errs[`edu_${i}_endDate`] = "End date is required.";
-      if (education.startDate && education.endDate && education.startDate >= education.endDate)
-        errs[`edu_${i}_endDate`] = "End date must be after the start date.";
-    }
-    return finishValidation(errs);
+  const removeResume = () => {
+    setResumeFile(null);
+    if (pdfInputRef.current) pdfInputRef.current.value = "";
+    clr("resume");
   };
 
   const handleNext = () => {
-    if (activeStep === 0 && !validateForm()) {
-      setSnackbarOpen(true);
-      return;
+    if (!submit()) return;
+    if (activeStep === 3 && pendingSkill) {
+      addSkills([pendingSkill]);
+      setInputValue("");
     }
-    if (activeStep === 1 && !validateEducation()) {
-      setSnackbarOpen(true);
-      return;
-    }
-    if (activeStep === 2 && !validateExperienceSection()) {
-      return;
-    }
-    if (activeStep === 2 && !validateExperience()) {
-      setSnackbarOpen(true);
-      return;
-    }
-    if (activeStep === 3 && !validateSkills()) {
-      setSnackbarOpen(true);
-      return;
-    }
-
-    let newSkipped = skipped;
-    if (isStepSkipped(activeStep)) {
-      newSkipped = new Set(newSkipped.values());
-      newSkipped.delete(activeStep);
-    }
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    setSkipped(newSkipped);
+    setActiveStep((s) => s + 1);
   };
+  const handleBack = () => setActiveStep((s) => Math.max(0, s - 1));
 
-  const handleBack = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  };
-
-  const handleSkip = () => {
-    if (!isStepOptional(activeStep)) {
-      throw new Error("You can't skip a step that isn't optional.");
-    }
-
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    setSkipped((prevSkipped) => {
-      const newSkipped = new Set(prevSkipped.values());
-      newSkipped.add(activeStep);
-      return newSkipped;
-    });
-  };
   const handleSubmit = () => {
-    if (!validateSpecialConsiderations()) {
-      setSnackbarOpen(true);
-      return;
-    }
+    if (isLoading) return;
+    if (!submit()) return;
+
+    // send only the education rows the person filled in (remember where each came from)
+    const sentRows = educations.map((ed, i) => ({ ed, i })).filter(({ ed }) => !isRowEmpty(ed));
 
     setisLoading(true);
     const payload = {
-      // send only the education rows the user actually filled in
-      educations: educations.filter((e) => !isRowEmpty(e)),
+      educations: sentRows.map(({ ed: { spec_choice, ...ed } }) => ({
+        ...ed,
+        college: ed.college.trim(),
+        startDate: toISODate(ed.startDate),
+        endDate: toISODate(ed.endDate),
+      })),
       projects: [],
-
       job_experiences:
         selectedOption === "Experienced"
           ? experienceList.map((exp) => ({
-            job_role: exp.jobTitle,
-            company_name: exp.companyname,
-            location: exp.location,
-            start_date: exp.startDate.toISOString().split("T")[0],
-            end_date: exp.endDate.toISOString().split("T")[0],
-            employment_type: exp.employmentType,
-          }))
+              job_role: exp.jobTitle.trim(),
+              company_name: exp.companyname.trim(),
+              location: exp.location.trim(),
+              start_date: toISODate(exp.startDate),
+              end_date: toISODate(exp.endDate),
+              employment_type: exp.employmentType,
+            }))
           : [],
-      first_name: userfname,
-      last_name: userlname,
-      email: useremail,
+      first_name: userfname.trim(),
+      last_name: userlname.trim(),
+      email: useremail.trim(),
       password: userpassword,
       mobile_number: usermobile,
       country: "India",
       state: state,
-      address: useraddress,
+      address: useraddress.trim(),
       skills: selectedSkills.toString(),
       availability_of_work: type,
       disability: disability,
       disabilityPercentage: disabilitypercentage,
       willing_to_relocate: willingToRelocate,
-
       languages_known: languages_known,
     };
 
-    console.log(payload);
+    // the form data goes as one JSON string; the resume files ride along beside it
+    const body = new FormData();
+    body.append("payload", JSON.stringify(payload));
+    if (resumeFile) body.append("resume", resumeFile);
+    if (videoFile) body.append("video_resume", videoFile);
+
     axios
-      .post(`${REGISTER}`, JSON.stringify(payload), {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      .then((response) => {
+      .post(`${REGISTER}`, body)
+      .then(() => {
+        setPopupMessage(`Your account has been created. Please check "${useremail.trim()}" for the next steps.`);
         setShowPopup(true);
-        setPopupMessage(
-          `User successfully registered! Please check "${useremail}"!`
-        );
         setTimeout(() => {
           setShowPopup(false);
           navigate("/login");
         }, 4000);
       })
       .catch((error) => {
-        let errorMessage = "An error occurred. Please try again.";
-        if (error.response) {
-          switch (error.response.status) {
-            case 400:
-              errorMessage = "Bad Request: Email already registered.";
-              break;
-            case 401:
-              errorMessage = "Unauthorized: Please log in and try again.";
-              break;
-            case 404:
-              errorMessage =
-                "Not Found: The requested resource could not be found.";
-              break;
-            case 500:
-              errorMessage =
-                "Internal Server Error: Something went wrong on the server.";
-              break;
-            default:
-              errorMessage = `Error: Something went wrong. Status code: ${error.response.status}`;
+        // Errors stay on the form. Map the server's complaint to the right field and
+        // take the person to the step that holds it; anything else goes in the banner.
+        const mapKey = (k) => {
+          if (SERVER_FIELDS[k]) return SERVER_FIELDS[k];
+          const ed = k.match(/^educations\.(\d+)\.(\w+)$/);
+          if (ed && sentRows[+ed[1]]) {
+            const f = { college: "college", percentage: "percentage", startDate: "startDate", endDate: "endDate" }[ed[2]];
+            return f ? `edu_${sentRows[+ed[1]].i}_${f}` : undefined;
           }
+          const ex = k.match(/^job_experiences\.(\d+)\.(\w+)$/);
+          if (ex) {
+            const f = { job_role: "jobTitle", company_name: "companyname", location: "location", start_date: "startDate", end_date: "endDate", employment_type: "employmentType" }[ex[2]];
+            return f ? `exp_${ex[1]}_${f}` : undefined;
+          }
+          return undefined;
+        };
+        const { fields } = parseServerError(error, mapKey, "email");
+        const keys = Object.keys(fields);
+        if (keys.length) {
+          setErrors((p) => ({ ...p, ...fields }));
+          const target = Math.min(...keys.map(stepOfKey));
+          setActiveStep(target);
+          focusFirstError();
         }
-        setShowPopup(true);
-        setPopupMessage(errorMessage);
       })
-      .finally(() => {
-        setisLoading(false);
-      });
+      .finally(() => setisLoading(false));
   };
 
-  const handleReset = () => {
-    setActiveStep(0);
-  };
-  const [experienceList, setExperienceList] = useState([
-    {
-      jobTitle: "",
-      companyname: "",
-      location: "",
-      startDate: null,
-      endDate: null,
-      employmentType: "",
-    },
-  ]);
-  const handleEducationChange = (index, field, value) => {
-    const updatedEducations = [...educations];
-    clearErr(`edu_${index}_${field}`);
-    if (field === "startDate" || field === "endDate") clearErr(`edu_${index}_endDate`);
-    if (field === "startDate" || field === "endDate") {
-      value = new Date(value).toISOString().split("T")[0];
-    }
-    updatedEducations[index][field] = value;
-    setEducations(updatedEducations);
-  };
-
-  const handleExperienceChange = (index, field, value) => {
-    clearErr(`exp_${index}`);
-    const updatedExperienceList = experienceList.map((experience, i) =>
-      i === index ? { ...experience, [field]: value } : experience
-    );
-    setExperienceList(updatedExperienceList);
-  };
-
-  const addExperienceFields = () => {
-    setExperienceList([
-      ...experienceList,
-      {
-        jobTitle: "",
-        companyname: "",
-        location: "",
-        startDate: null,
-        endDate: null,
-        employmentType: "",
-      },
-    ]);
-  };
-  const navigate = useNavigate();
-  const handleOTP = () => { };
-  const validateSkills = () => {
-    const errs = {};
-    if (selectedSkills.length === 0) errs.skills = "Please add at least one skill.";
-    return finishValidation(errs);
-  };
-  const validateSpecialConsiderations = () => {
-    const errs = {};
-    if (!type) errs.type = "Please select an availability of work option.";
-    if (!disability) errs.disability = "Please select a disability type.";
-    if (!languages_known || languages_known.trim() === "")
-      errs.languages = "Please enter at least one known language.";
-    return finishValidation(errs);
-  };
-  const validateExperienceSection = () => {
-    if (!selectedOption) {
-      setErrorRadio(true);
-      return false;
-    }
-    return true;
-  };
-
-  const validateExperience = () => {
-    const errs = {};
-    if (selectedOption === "Experienced") {
-      experienceList.forEach((exp, i) => {
-        if (
-          !exp.jobTitle ||
-          !exp.companyname ||
-          !exp.location ||
-          !exp.startDate ||
-          !exp.endDate ||
-          !exp.employmentType
-        ) {
-          errs[`exp_${i}`] = "Please fill out all fields for this entry.";
-        } else if (exp.startDate >= exp.endDate) {
-          errs[`exp_${i}`] = "Start date must be earlier than the end date.";
-        }
-      });
-    }
-    return finishValidation(errs);
-  };
-
-  const Register = () => {
-    let payload = {
-      first_name: userfname,
-      last_name: userlname,
-      school_name: schoolname,
-    };
-    axios
-      .post(`${REGISTER}`, payload)
-      .then((response) => { })
-      .catch((error) => { });
-  };
-
-  const isMobile = useIsMobile();
+  /* -------------------------------- steps -------------------------------- */
+  const today = new Date();
+  const dayAfter = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : undefined);
+  const futureLimit = new Date(today.getFullYear() + 8, 11, 31);
 
   const renderForm = () => {
     switch (activeStep) {
@@ -807,83 +466,38 @@ function Employeeregister({ open, onClose }) {
           <div className="reg-step">
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="First name"
-                  required
-                  hint="Your first name"
-                  error={fieldErrors.fname}
-                  value={userfname}
-                  onChange={(e) => { setUserfname(clean.name(e.target.value)); clearErr("fname"); }}
-                />
+                <RegField label="First name" icon={I.person} required hint="Your first name" error={errors.fname}
+                  value={userfname} onChange={text(setUserfname, "fname", clean.name)} onBlur={() => blur("fname")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="Last name"
-                  required
-                  hint="Your last name"
-                  error={fieldErrors.lname}
-                  value={userlname}
-                  onChange={(e) => { setUserlname(clean.name(e.target.value)); clearErr("lname"); }}
-                />
+                <RegField label="Last name" icon={I.person} required hint="Your last name" error={errors.lname}
+                  value={userlname} onChange={text(setUserlname, "lname", clean.name)} onBlur={() => blur("lname")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="Email"
-                  type="email"
-                  required
-                  hint="Email address used to sign in"
-                  error={fieldErrors.email}
-                  value={useremail}
-                  onChange={(e) => { setEmail(e.target.value); clearErr("email"); }}
-                />
+                <RegField label="Email" type="email" icon={I.email} required hint="Email address used to sign in" error={errors.email}
+                  value={useremail} onChange={text(setEmail, "email")} onBlur={() => blur("email")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegPassword
-                  label="Password"
-                  required
-                  hint="At least 6 characters"
-                  error={fieldErrors.password}
-                  value={userpassword}
-                  onChange={(e) => { setPassword(e.target.value); clearErr("password"); }}
-                />
+                <RegPassword label="Password" required hint="At least 6 characters" error={errors.password}
+                  value={userpassword} onChange={text(setPassword, "password")} onBlur={() => blur("password")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="Mobile Number"
-                  required
-                  hint="10-digit mobile number"
-                  error={fieldErrors.mobile}
-                  value={usermobile}
-                  onChange={(e) => { setMobile(clean.digits(e.target.value)); clearErr("mobile"); }}
-                />
+                <RegField label="Mobile Number" icon={I.phone} required hint="10-digit mobile number" error={errors.mobile}
+                  inputProps={{ inputMode: "numeric", maxLength: 10 }}
+                  value={usermobile} onChange={text(setMobile, "mobile", clean.digits)} onBlur={() => blur("mobile")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegSelect
-                  label="State"
-                  required
-                  hint="State you live in"
-                  error={fieldErrors.state}
-                  value={state || ""}
-                  onChange={(e) => { setState(e.target.value); clearErr("state"); }}
-                >
-                  {allstates.map((s) => (
-                    <MenuItem key={s.state_id} value={s.state_name}>
-                      {s.state_name}
-                    </MenuItem>
+                <RegSelect label="State" icon={I.place} required hint="State you live in" error={errors.state}
+                  value={state} onChange={text(setState, "state")}>
+                  {allstates.map((name) => (
+                    <MenuItem key={name} value={name}>{name}</MenuItem>
                   ))}
                 </RegSelect>
               </Grid>
               <Grid item xs={12}>
-                <RegField
-                  label="Address"
-                  required
-                  hint="Full postal address"
-                  error={fieldErrors.address}
-                  value={useraddress}
-                  onChange={(e) => { setAddress(e.target.value); clearErr("address"); }}
-                  multiline
-                  minRows={4}
-                />
+                <RegField label="Address" required hint="Full postal address" error={errors.address}
+                  value={useraddress} onChange={text(setAddress, "address")} onBlur={() => blur("address")}
+                  multiline minRows={4} />
               </Grid>
             </Grid>
             <Typography variant="caption" className="reg-required-note">
@@ -896,80 +510,79 @@ function Employeeregister({ open, onClose }) {
       case 1:
         return (
           <div className="reg-step education">
-            {educations.map((education, index) => (
-              <div className="reg-row-card" key={index}>
+            {educations.map((ed, index) => (
+              <div className="reg-row-card" key={ed.degree_level}>
+                <div className="reg-row-title">
+                  <span>{ed.degree_level}</span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span className="reg-row-badge">{index === 0 ? "Required" : "Optional"}</span>
+                    {!isRowEmpty(ed) && (
+                      <Button className="reg-remove-btn" size="small"
+                        startIcon={<DeleteOutlineIcon fontSize="small" />}
+                        aria-label={`Clear ${ed.degree_level} details`}
+                        onClick={() => clearEducation(index)}>
+                        Clear
+                      </Button>
+                    )}
+                  </span>
+                </div>
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={6} md={4}>
-                    <RegField
-                      label="Education Level"
-                      hint="Level of education"
-                      value={education.degree_level}
-                      disabled
-                    />
+                    <RegField label="School / College Name" icon={I.school} required={index === 0}
+                      hint="Name of your school or college" error={errors[`edu_${index}_college`]}
+                      value={ed.college} onChange={(e) => changeEducation(index, "college", e.target.value)} />
                   </Grid>
                   <Grid item xs={12} sm={6} md={4}>
-                    <RegField
-                      label="School / College Name"
-                      required={index === 0}
-                      hint="Name of your school or college"
-                      error={fieldErrors[`edu_${index}_college`]}
-                      value={education.college}
-                      onChange={(e) => handleEducationChange(index, "college", e.target.value)}
-                    />
+                    <RegField label="Percentage" icon={I.percent} required={index === 0}
+                      hint="Marks obtained, in % (0 - 100)" error={errors[`edu_${index}_percentage`]}
+                      inputProps={{ inputMode: "decimal" }}
+                      value={ed.percentage} onChange={(e) => changeEducation(index, "percentage", clean.percent(e.target.value))} />
                   </Grid>
                   <Grid item xs={12} sm={6} md={4}>
-                    <RegField
-                      label="Percentage"
-                      required={index === 0}
-                      hint="Marks obtained, in %"
-                      error={fieldErrors[`edu_${index}_percentage`]}
-                      value={education.percentage}
-                      onChange={(e) => handleEducationChange(index, "percentage", e.target.value)}
-                    />
+                    <RegSelect label={specLabel(ed.degree_level)} icon={I.skills}
+                      hint={specHint(ed.degree_level)} error={errors[`edu_${index}_spec`]}
+                      value={ed.spec_choice}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        changeEducation(index, "spec_choice", v);
+                        changeEducation(index, "field_of_study", v === OTHER ? "" : v);
+                        clr(`edu_${index}_spec`);
+                      }}>
+                      {(SPECIALIZATIONS[ed.degree_level] || []).map((o) => (
+                        <MenuItem key={o} value={o}>{o}</MenuItem>
+                      ))}
+                      <MenuItem value={OTHER}>Other</MenuItem>
+                    </RegSelect>
+                  </Grid>
+                  {ed.spec_choice === OTHER && (
+                    <Grid item xs={12} sm={6} md={4}>
+                      <RegField label={`Other ${specLabel(ed.degree_level).toLowerCase()}`} icon={I.skills} required
+                        hint="Type your own" error={errors[`edu_${index}_spec`]}
+                        value={ed.field_of_study}
+                        onChange={(e) => {
+                          changeEducation(index, "field_of_study", e.target.value.replace(/[^\p{L}\d\s.&/()+-]/gu, "").replace(/^\s+/, "").slice(0, 60));
+                          clr(`edu_${index}_spec`);
+                        }} />
+                    </Grid>
+                  )}
+                  <Grid item xs={12} sm={6} md={4}>
+                    <RegDate label="Start Date" required={index === 0} hint="Date you started"
+                      error={errors[`edu_${index}_startDate`]} value={ed.startDate} maxDate={today}
+                      onChange={(d) => changeEducation(index, "startDate", d)} />
                   </Grid>
                   <Grid item xs={12} sm={6} md={4}>
-                    <DatePicker
-                      selected={education.startDate}
-                      maxDate={new Date()}
-                      onChange={(date) => handleEducationChange(index, "startDate", date)}
-                      dateFormat="yyyy/MM/dd"
-                      placeholderText={`Start Date${index === 0 ? " *" : ""}`}
-                      wrapperClassName="reg-date-wrap"
-                      className="reg-date"
-                    />
-                    <Hint error={!!fieldErrors[`edu_${index}_startDate`]}>
-                      {fieldErrors[`edu_${index}_startDate`] || "Date you started"}
-                    </Hint>
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={4}>
-                    <DatePicker
-                      selected={education.endDate}
-                      maxDate={new Date()}
-                      onChange={(date) => handleEducationChange(index, "endDate", date)}
-                      dateFormat="yyyy/MM/dd"
-                      placeholderText={`End Date${index === 0 ? " *" : ""}`}
-                      wrapperClassName="reg-date-wrap"
-                      className="reg-date"
-                    />
-                    <Hint error={!!fieldErrors[`edu_${index}_endDate`]}>
-                      {fieldErrors[`edu_${index}_endDate`] || "Date you finished"}
-                    </Hint>
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={4}>
-                    <RegField
-                      label="Specialization"
-                      hint="Subject or stream"
-                      disabled={education.degree_level === "SSC"}
-                      value={education.field_of_study}
-                      onChange={(e) => handleEducationChange(index, "field_of_study", e.target.value)}
-                    />
+                    <RegDate label="End Date" required={index === 0} hint="Date you finished (or will finish)"
+                      error={errors[`edu_${index}_endDate`]} value={ed.endDate}
+                      minDate={dayAfter(ed.startDate)} maxDate={futureLimit}
+                      openToDate={ed.startDate || undefined}
+                      onChange={(d) => changeEducation(index, "endDate", d)} />
                   </Grid>
                 </Grid>
               </div>
             ))}
             <Typography variant="caption" className="reg-required-note">
-              <span style={{ color: "#d32f2f" }}>*</span> Required. SSC details are mandatory.
-              Other qualifications are optional, but if you start one, fill in all its fields.
+              <span style={{ color: "#d32f2f" }}>*</span> SSC details are required. Other levels (Intermediate, Diploma, ITI, Degree …) are optional,
+              but if you start one, fill in all its fields.
             </Typography>
           </div>
         );
@@ -978,95 +591,62 @@ function Employeeregister({ open, onClose }) {
       case 2:
         return (
           <div className="reg-step experienced">
-            <div className="reg-radio-row" role="radiogroup" aria-label="Work status">
-              <label>
-                <input
-                  type="radio"
-                  name="fresher"
-                  value="Fresher"
-                  checked={selectedOption === "Fresher"}
-                  onChange={handleRadioChange}
-                />
-                Fresher
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="experience"
-                  value="Experienced"
-                  checked={selectedOption === "Experienced"}
-                  onChange={handleRadioChange}
-                />
-                Experienced
-              </label>
-            </div>
-            {errorRadio && (
-              <div role="alert" className="reg-hint reg-hint-error">
-                Please select either Fresher or Experienced.
-              </div>
-            )}
+            <RegChoice
+              name="work-status"
+              label="Work status"
+              value={selectedOption}
+              error={errors.workStatus}
+              onChange={(v) => { setSelectedOption(v); clr("workStatus"); }}
+              options={[
+                { value: "Fresher", label: "Fresher", desc: "I am looking for my first job" },
+                { value: "Experienced", label: "Experienced", desc: "I have worked before" },
+              ]}
+            />
 
             {selectedOption === "Experienced" &&
-              experienceList.map((experience, index) => (
-                <div className="reg-row-card" key={index}>
+              experienceList.map((x, index) => (
+                <div className="reg-row-card" key={index} style={{ marginTop: 16 }}>
+                  <div className="reg-row-title">
+                    <span>Experience {index + 1}</span>
+                    {experienceList.length > 1 && (
+                      <Button className="reg-remove-btn" size="small" startIcon={<DeleteOutlineIcon fontSize="small" />}
+                        onClick={() => removeExperience(index)}>
+                        Remove
+                      </Button>
+                    )}
+                  </div>
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={6} md={4}>
-                      <RegField
-                        label="Job Title"
-                        required
-                        hint="Your role"
-                        value={experience.jobTitle}
-                        onChange={(e) => handleExperienceChange(index, "jobTitle", e.target.value)}
-                      />
+                      <RegField label="Job Title" icon={I.badge} required hint="Your role"
+                        error={errors[`exp_${index}_jobTitle`]}
+                        value={x.jobTitle} onChange={(e) => changeExperience(index, "jobTitle", e.target.value)} />
                     </Grid>
                     <Grid item xs={12} sm={6} md={4}>
-                      <RegField
-                        label="Company Name"
-                        required
-                        hint="Where you worked"
-                        value={experience.companyname}
-                        onChange={(e) => handleExperienceChange(index, "companyname", e.target.value)}
-                      />
+                      <RegField label="Company Name" icon={I.company} required hint="Where you worked"
+                        error={errors[`exp_${index}_companyname`]}
+                        value={x.companyname} onChange={(e) => changeExperience(index, "companyname", e.target.value)} />
                     </Grid>
                     <Grid item xs={12} sm={6} md={4}>
-                      <RegField
-                        label="Location"
-                        required
-                        hint="City of the workplace"
-                        value={experience.location}
-                        onChange={(e) => handleExperienceChange(index, "location", e.target.value)}
-                      />
+                      <RegField label="Location" icon={I.place} required hint="City of the workplace"
+                        error={errors[`exp_${index}_location`]}
+                        value={x.location} onChange={(e) => changeExperience(index, "location", e.target.value)} />
                     </Grid>
                     <Grid item xs={12} sm={6} md={4}>
-                      <DatePicker
-                        selected={experience.startDate}
-                        onChange={(date) => handleExperienceChange(index, "startDate", date)}
-                        dateFormat="yyyy/MM/dd"
-                        placeholderText="Start Date *"
-                        wrapperClassName="reg-date-wrap"
-                        className="reg-date"
-                      />
-                      <Hint>Date you joined</Hint>
+                      <RegDate label="Start Date" required hint="Date you joined"
+                        error={errors[`exp_${index}_startDate`]} value={x.startDate} maxDate={today}
+                        onChange={(d) => changeExperience(index, "startDate", d)} />
                     </Grid>
                     <Grid item xs={12} sm={6} md={4}>
-                      <DatePicker
-                        selected={experience.endDate}
-                        onChange={(date) => handleExperienceChange(index, "endDate", date)}
-                        dateFormat="yyyy/MM/dd"
-                        placeholderText="End Date *"
-                        wrapperClassName="reg-date-wrap"
-                        className="reg-date"
-                      />
-                      <Hint>Date you left</Hint>
+                      <RegDate label="End Date" required hint="Date you left (today if you still work here)"
+                        error={errors[`exp_${index}_endDate`]} value={x.endDate}
+                        minDate={dayAfter(x.startDate)} maxDate={today}
+                        openToDate={x.startDate || undefined}
+                        onChange={(d) => changeExperience(index, "endDate", d)} />
                     </Grid>
                     <Grid item xs={12} sm={6} md={4}>
-                      <RegSelect
-                        label="Employment Type"
-                        required
-                        hint="Kind of employment"
-                        value={experience.employmentType}
-                        onChange={(e) => handleExperienceChange(index, "employmentType", e.target.value)}
-                      >
+                      <RegSelect label="Employment Type" icon={I.work} required hint="Kind of employment"
+                        error={errors[`exp_${index}_employmentType`]}
+                        value={x.employmentType} onChange={(e) => changeExperience(index, "employmentType", e.target.value)}>
                         <MenuItem value="Full-Time">Full-Time</MenuItem>
                         <MenuItem value="Part-Time">Part-Time</MenuItem>
                         <MenuItem value="Contract">Contract</MenuItem>
@@ -1074,16 +654,9 @@ function Employeeregister({ open, onClose }) {
                         <MenuItem value="Freelance">Freelance</MenuItem>
                       </RegSelect>
                     </Grid>
-                    <Grid item xs={12}>
-                      <FieldError msg={fieldErrors[`exp_${index}`]} />
-                    </Grid>
                   </Grid>
                   {index === experienceList.length - 1 && (
-                    <Button
-                      className="reg-add-btn"
-                      startIcon={<AddIcon />}
-                      onClick={addExperienceFields}
-                    >
+                    <Button className="reg-add-btn" startIcon={<AddIcon />} onClick={addExperience}>
                       Add another experience
                     </Button>
                   )}
@@ -1104,20 +677,23 @@ function Employeeregister({ open, onClose }) {
             <Autocomplete
               multiple
               freeSolo
-              options={skillOptions}
+              options={[]}
+              forcePopupIcon={false}
               value={selectedSkills}
               onChange={(event, newValue) => {
-                setSelectedSkills([...new Set(newValue)]);
-                clearErr("skills");
+                setSelectedSkills([...new Set(newValue.map((s) => String(s).trim()).filter(Boolean))]);
+                clr("skills");
               }}
               renderTags={() => null}
               inputValue={inputValue}
-              onInputChange={(event, newInputValue) => setInputValue(newInputValue)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && inputValue) {
-                  handleSkillAdd(inputValue);
-                  setInputValue("");
-                  event.preventDefault();
+              onInputChange={(event, v, reason) => {
+                if (reason === "input" && v.includes(",")) {
+                  // a comma finishes a skill
+                  const parts = v.split(",");
+                  addSkills(parts.slice(0, -1));
+                  setInputValue(parts[parts.length - 1].replace(/^\s+/, ""));
+                } else {
+                  setInputValue(v);
                 }
               }}
               renderInput={(params) => (
@@ -1125,20 +701,16 @@ function Employeeregister({ open, onClose }) {
                   {...params}
                   label="Add or Select Skills"
                   required
-                  placeholder="Type and press Enter to add"
-                  hint="Add at least one skill"
-                  error={fieldErrors.skills}
+                  placeholder="Type a skill and press Enter"
+                  hint="Add at least one skill - press Enter or comma after each"
+                  error={errors.skills}
                 />
               )}
               sx={{ display: "block", width: "100%" }}
             />
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
-              {selectedSkills.map((skill, index) => (
-                <Chip
-                  key={index}
-                  label={skill}
-                  onDelete={() => handleSkillRemove(skill)}
-                />
+              {selectedSkills.map((skill) => (
+                <Chip key={skill} label={skill} onDelete={() => setSelectedSkills((l) => l.filter((s) => s !== skill))} />
               ))}
             </Box>
           </div>
@@ -1150,62 +722,35 @@ function Employeeregister({ open, onClose }) {
           <div className="reg-step special-considerations">
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
-                <RegSelect
-                  label="Availability of Work"
-                  required
-                  hint="How you can work"
-                  error={fieldErrors.type}
-                  value={type}
-                  onChange={(e) => { setType(e.target.value); clearErr("type"); }}
-                >
+                <RegSelect label="Availability of Work" icon={I.time} required hint="How you can work" error={errors.type}
+                  value={type} onChange={text(setType, "type")}>
                   <MenuItem value="hybrid">Hybrid</MenuItem>
                   <MenuItem value="remote">Remote</MenuItem>
                   <MenuItem value="location-based">Location based</MenuItem>
                 </RegSelect>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegSelect
-                  label="Disability"
-                  required
-                  hint="Type of disability"
-                  error={fieldErrors.disability}
-                  value={disability}
-                  onChange={(e) => { setDisability(e.target.value); clearErr("disability"); }}
-                >
-                  {disabilities.map((disabilit) => (
-                    <MenuItem key={disabilit.id} value={disabilit.abbreviation}>
-                      {disabilit.name}
-                    </MenuItem>
+                <RegSelect label="Disability" icon={I.access} required hint="Type of disability" error={errors.disability}
+                  value={disability} onChange={text(setDisability, "disability")}>
+                  {disabilities.map((d) => (
+                    <MenuItem key={d.value} value={d.value}>{d.name}</MenuItem>
                   ))}
                 </RegSelect>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="Disability Percentage"
-                  hint="Percentage shown on your certificate"
-                  value={disabilitypercentage}
-                  onChange={(e) => setDisabilitypercentage(e.target.value)}
-                />
+                <RegField label="Disability Percentage" icon={I.percent} hint="Percentage shown on your certificate (optional)"
+                  error={errors.disabilityPct} inputProps={{ inputMode: "decimal" }}
+                  value={disabilitypercentage} onChange={text(setDisabilitypercentage, "disabilityPct", clean.percent)}
+                  onBlur={() => blur("disabilityPct")} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <RegField
-                  label="Languages Known"
-                  required
-                  hint="Separate languages with commas"
-                  error={fieldErrors.languages}
-                  value={languages_known}
-                  onChange={(e) => { setLanguagesknow(e.target.value); clearErr("languages"); }}
-                />
+                <RegField label="Languages Known" icon={I.language} required hint="Separate languages with commas" error={errors.languages}
+                  value={languages_known} onChange={text(setLanguagesknow, "languages", clean.list)} onBlur={() => blur("languages")} />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <div className="reg-check">
                   <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={willingToRelocate}
-                        onChange={(e) => setWillingToRelocate(e.target.checked)}
-                      />
-                    }
+                    control={<Checkbox checked={willingToRelocate} onChange={(e) => setWillingToRelocate(e.target.checked)} />}
                     label="Willing to relocate"
                   />
                 </div>
@@ -1213,6 +758,57 @@ function Employeeregister({ open, onClose }) {
             </Grid>
             <Typography variant="caption" className="reg-required-note">
               <span style={{ color: "#d32f2f" }}>*</span> Required fields
+            </Typography>
+          </div>
+        );
+      /* ------------------------------ Step 6: resume ------------------------------ */
+      case 5:
+        return (
+          <div className="reg-step">
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Resume (PDF)</Typography>
+                <input
+                  ref={pdfInputRef}
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  style={{ display: "none" }}
+                  onChange={(e) => { pickResume(e.target.files[0]); e.target.value = ""; }}
+                />
+                {!resumeFile ? (
+                  <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => pdfInputRef.current && pdfInputRef.current.click()}>
+                    Choose resume (PDF)
+                  </Button>
+                ) : (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, p: 1, border: "1px solid #ccc", borderRadius: 1 }}>
+                    <DescriptionIcon color="primary" />
+                    <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-all" }}>
+                      {resumeFile.name} · {(resumeFile.size / (1024 * 1024)).toFixed(2)} MB
+                    </Typography>
+                    <Button size="small" onClick={removeResume} aria-label="Remove resume" startIcon={<CloseIcon fontSize="small" />}>
+                      Remove
+                    </Button>
+                  </Box>
+                )}
+                <Typography variant="caption" sx={{ display: "block", mt: 0.5, color: errors.resume ? "#d32f2f" : "text.secondary" }}>
+                  {errors.resume || "PDF only, up to 5 MB."}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Video resume</Typography>
+                <VideoResumeField
+                  value={videoFile}
+                  onChange={(f) => { setVideoFile(f); clr("video"); }}
+                  onError={(m) => setErrors((p) => ({ ...p, video: m }))}
+                />
+                {errors.video && (
+                  <Typography variant="caption" sx={{ display: "block", mt: 0.5, color: "#d32f2f" }}>{errors.video}</Typography>
+                )}
+              </Grid>
+            </Grid>
+            <Typography variant="caption" className="reg-required-note">
+              Both are optional. You can also add them later from your profile.
             </Typography>
           </div>
         );
@@ -1233,73 +829,38 @@ function Employeeregister({ open, onClose }) {
         </div>
       )}
 
+      {/* success only - errors are always shown inside the form */}
       <CenterPopup
         open={showPopup}
-        severity={/successfully/i.test(popupMessage) ? "success" : "error"}
-        title={/successfully/i.test(popupMessage) ? "Registration successful" : "Registration failed"}
+        severity="success"
+        title="Registration successful"
         message={popupMessage}
         onClose={() => setShowPopup(false)}
       />
-      <CenterPopup
-        open={snackbarOpen}
-        severity="warning"
-        title="Please check the form"
-        message={error}
-        onClose={() => setSnackbarOpen(false)}
-      />
 
-      <DialogContent className="reg-content reg-wizard">
+      <DialogContent className="reg-content reg-wizard" ref={scrollRef}>
         <Stepper alternativeLabel activeStep={activeStep} connector={<QontoConnector />} className="reg-stepper">
-          {steps.map((label, index) => {
-            const stepProps = {};
-            const labelProps = {};
-            if (isStepOptional(index)) {
-              labelProps.optional = <Typography variant="caption">Optional</Typography>;
-            }
-            if (isStepSkipped(index)) {
-              stepProps.completed = false;
-            }
-            return (
-              <Step key={label} {...stepProps}>
-                <StepLabel StepIconComponent={QontoStepIcon} {...labelProps}>
-                  {label}
-                </StepLabel>
-              </Step>
-            );
-          })}
+          {steps.map((label) => (
+            <Step key={label}>
+              <StepLabel StepIconComponent={QontoStepIcon}>{label}</StepLabel>
+            </Step>
+          ))}
         </Stepper>
 
-        {activeStep === steps.length ? (
-          <Typography sx={{ mt: 2, mb: 1 }}>{confirmMessage && confirmMessage}</Typography>
-        ) : (
-          <>
-            <Typography className="reg-step-count">
-              Step {activeStep + 1} of {steps.length}
-            </Typography>
-            {renderForm()}
-          </>
-        )}
+        <Typography className="reg-step-count">
+          Step {activeStep + 1} of {steps.length}
+        </Typography>
+        {renderForm()}
       </DialogContent>
 
       <DialogActions className="reg-actions reg-wizard-actions">
-        {activeStep === steps.length ? (
-          <Button onClick={handleSubmit} color="primary">Submit</Button>
-        ) : (
-          <>
-            <Button color="inherit" disabled={activeStep === 0} onClick={handleBack} className="reg-btn-back">
-              Back
-            </Button>
-            {isStepOptional(activeStep) && (
-              <Button color="inherit" onClick={handleSkip}>Skip</Button>
-            )}
-            {isLastStep && (
-              <Button onClick={onClose} color="secondary">Cancel</Button>
-            )}
-            <Button onClick={isLastStep ? handleSubmit : handleNext} color="primary">
-              {isLastStep ? "Submit" : "Next"}
-            </Button>
-          </>
-        )}
+        <Button color="inherit" disabled={activeStep === 0} onClick={handleBack} className="reg-btn-back">
+          Back
+        </Button>
+        {isLastStep && <Button onClick={onClose} color="secondary">Cancel</Button>}
+        <Button onClick={isLastStep ? handleSubmit : handleNext} color="primary" disabled={isLoading}>
+          {isLastStep ? "Submit" : "Next"}
+        </Button>
       </DialogActions>
     </Dialog>
   );

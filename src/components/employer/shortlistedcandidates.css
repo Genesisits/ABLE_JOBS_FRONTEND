@@ -15,14 +15,16 @@
 .jd-paper .sc-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 
 .MuiDialog-paper.jd-paper button.sc-act {
-  margin: 0 !important; width: 40px !important; height: 40px; padding: 0 !important;
-  display: grid; place-items: center; border-radius: 12px !important; border: 0;
+  margin: 0 !important; width: auto !important; height: auto; padding: 8px 14px !important;
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px !important; border: 0;
+  font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
   background: #ece8ff !important; color: #3a0ca3 !important; cursor: pointer; transition: background .15s;
 }
 .MuiDialog-paper.jd-paper button.sc-act:hover:not(:disabled) { background: #ddd5ff !important; }
 .MuiDialog-paper.jd-paper button.sc-act:focus-visible { outline: 2px solid #3a0ca3; outline-offset: 2px; }
 .MuiDialog-paper.jd-paper button.sc-act:disabled { opacity: .4; cursor: not-allowed; }
-.jd-paper .sc-act svg { font-size: 22px; }
+.jd-paper .sc-act svg { font-size: 18px; }
+.MuiDialog-paper.jd-paper button.sc-act.is-done { color: #1b7f4b !important; background: #e4f6ec !important; opacity: 1; }
 
 .jd-paper .sc-onboard {
   display: inline-flex; align-items: center; gap: 4px; margin: 0 0 0 4px; padding-left: 10px;
@@ -33,7 +35,7 @@
 
 @media (max-width: 720px) {
   .jd-paper .sc-row { flex-wrap: wrap; }
-  .jd-paper .sc-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .jd-paper .sc-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; }
 }
 
 /* ---- additions used by the Applied Candidates popup ---- */

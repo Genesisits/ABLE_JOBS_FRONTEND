@@ -144,21 +144,21 @@ export default function AppliedCandidatesDialog({ open, onClose, jobCode }) {
                   <div className="sc-actions">
                     <button
                       type="button"
-                      className="sc-act"
+                      className="sc-act ajh-text-btn"
                       onClick={() => handleOpenPdf(candidate)}
                       title="View resume"
                       aria-label="View resume"
                     >
-                      <VisibilityIcon />
+                      <VisibilityIcon fontSize="small" /> Resume
                     </button>
                     <button
                       type="button"
-                      className="sc-act"
+                      className="sc-act ajh-text-btn"
                       onClick={() => handleOpenVideo(candidate)}
                       title={candidate.video_resume_url === null ? "No video resume" : "Watch video resume"}
                       aria-label="Watch video resume"
                     >
-                      <PlayArrowIcon />
+                      <PlayArrowIcon fontSize="small" /> Video
                     </button>
                     {candidate.onboarded_status ? (
                       <button type="button" className="sc-pill sc-pill-done" disabled>

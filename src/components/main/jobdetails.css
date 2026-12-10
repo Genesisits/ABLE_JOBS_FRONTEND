@@ -187,3 +187,18 @@
 @media (min-width: 1024px) {
   .jd { padding: 28px 32px; }
 }
+/* index page: only 2 lines of the description, rest on the jobs page */
+.jd-description p.jd-desc-short {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.jd-know-more {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: #0b2a6f;
+  text-decoration: none;
+}
+.jd-know-more:hover { text-decoration: underline; }

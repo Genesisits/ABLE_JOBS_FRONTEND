@@ -146,11 +146,9 @@ export default function Shortlisted() {
                         if (column.id === "status") {
                           return (
                             <TableCell key={column.id}>
-                              <VisibilityIcon
-                                style={{ cursor: "pointer", marginRight: "2px", color: "blue" }}
-                                fontSize="small"
-                                onClick={() => handleOpenDialog(row.code)} 
-                              />
+                              <button type="button" className="ajh-text-btn" onClick={() => handleOpenDialog(row.code)}>
+                                <VisibilityIcon fontSize="small" /> View
+                              </button>
                             </TableCell>
                           );
                         }

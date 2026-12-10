@@ -6,7 +6,7 @@ import { LOGIN } from "../endpoints";
 import axios from "axios";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import CircularProgress from "@mui/material/CircularProgress";
-import { notify, CenterPopup } from "../components/notify/Notify";
+import { notify } from "../components/notify/Notify";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -44,7 +44,7 @@ function Login() {
     setLoading(true);
     const nextErrors = {};
     if (!username.trim()) nextErrors.username = "Email is required.";
-    else if (!validateUsername(username)) nextErrors.username = "Enter a valid email address.";
+    else if (!validateUsername(username.trim())) nextErrors.username = "Enter a valid email address.";
     if (!password) nextErrors.password = "Password is required.";
     if (Object.keys(nextErrors).length) {
       setFieldErrors(nextErrors);
@@ -53,10 +53,17 @@ function Login() {
     }
     setFieldErrors({});
     {
-      const payload = { email: username, password };
+      const payload = { email: username.trim(), password };
 
       axios
         .post(`${LOGIN}`, payload)
+        .catch((err) => {
+          // A copied password often carries a stray space at either end: try it trimmed once.
+          if (err.response && err.response.status === 401 && password !== password.trim()) {
+            return axios.post(`${LOGIN}`, { ...payload, password: password.trim() });
+          }
+          throw err;
+        })
         .then((response) => {
           const { user_role, resume } = response.data.user;
           let resumeMissing = false;
@@ -64,6 +71,7 @@ function Login() {
           localStorage.removeItem("is_employer");
           localStorage.removeItem("is_admin");
           localStorage.removeItem("is_trainer");
+          localStorage.removeItem("is_volunteer");
           localStorage.setItem("access_token", response.data.access);
           localStorage.setItem("refresh_token", response.data.refresh);
           localStorage.setItem("isLoggedIn", true);
@@ -88,12 +96,16 @@ function Login() {
             }
           } else if (user_role === "Trainer") {
             localStorage.setItem("is_trainer", "true");
-            navigate("/dashboard");
+            navigate("/trainerdashboard");
+          } else if (user_role === "Volunteer") {
+            localStorage.setItem("is_volunteer", "true");
+            navigate("/");
           } else if (user_role === "Admin") {
             localStorage.setItem("is_admin", "true");
             navigate("/dashboard");
           } else {
             console.warn("Unknown job role:", user_role);
+            setLoading(false);
             setErrorMessage("Invalid user role");
           }
           if (!resumeMissing) {
@@ -105,18 +117,19 @@ function Login() {
         .catch((error) => {
           setLoading(false);
 
-          // Handle 403 error specifically
-          if (error.response && error.response.status === 403) {
-            const backendMessage =
-              error.response.data.detail ||
-              JSON.stringify(error.response.data.error);
-            console.log(error.response.data);
-            setErrorMessage(backendMessage);
-          } else {
-            // Handle other errors
-            console.error(error.response?.data);
+          const status = error.response && error.response.status;
+          const data = (error.response && error.response.data) || {};
+          if (status === 401) {
+            // wrong email / password: say it under the password box
             setUnauthorized(true);
-            setErrorMessage("Invalid credentials");
+            setFieldErrors({ password: "Incorrect email or password." });
+          } else if (status === 403) {
+            // e.g. account not active / not verified yet
+            setErrorMessage(data.detail || data.error || "You are not allowed to log in.");
+          } else if (!error.response) {
+            setErrorMessage("Cannot reach the server. Please check your internet connection and try again.");
+          } else {
+            setErrorMessage(data.detail || data.error || "Something went wrong. Please try again.");
           }
         });
     }
@@ -150,7 +163,6 @@ function Login() {
               className="password-input"
               aria-invalid={!!fieldErrors.password}
             />
-            {fieldErrors.password && <small className="form-field-error">{fieldErrors.password}</small>}
             <span
               className="eye-icon"
               onClick={togglePasswordVisibility}
@@ -160,6 +172,8 @@ function Login() {
               {showPassword ? <FaEyeSlash /> : <FaEye />}
             </span>
           </div>
+          {fieldErrors.password && <small className="form-field-error">{fieldErrors.password}</small>}
+          {errorMessage && <small className="form-field-error" role="alert">{errorMessage}</small>}
           <div className="login-actions">
             <button type="button" onClick={handleSubmit} disabled={loading}>
               {loading ? "Logging in..." : "Login"}
@@ -173,13 +187,6 @@ function Login() {
               </p>
             </div>
           </div>
-          <CenterPopup
-            open={Boolean(errorMessage)}
-            severity="error"
-            title="Unable to log in"
-            message={errorMessage}
-            onClose={() => setErrorMessage("")}
-          />
         </div>
         <div className="flex-item-login">
           <img src={mail} alt="Mail" className="imageDetails" />

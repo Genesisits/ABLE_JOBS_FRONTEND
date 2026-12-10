@@ -87,7 +87,7 @@ export default function RoleRoute({ role = "employer" }) {
   const who = ROLES[role]?.plural || "authorised users";
   const article = /^[aeiou]/i.test(role) ? "an" : "a";
   return (
-    <Layout>
+    <Layout hideLogout>
       <Paper sx={{ p: 4, textAlign: "center", maxWidth: 520, mx: "auto", mt: 6 }}>
         <h2 style={{ marginTop: 0 }}>Access restricted</h2>
         <p style={{ color: "#5a6070" }}>

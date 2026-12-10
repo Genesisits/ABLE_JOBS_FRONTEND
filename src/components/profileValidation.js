@@ -32,10 +32,36 @@ export const EMPLOYER_FIELDS = [
   "linkedinlink",
 ];
 
+export const TRAINER_FIELDS = [
+  "first_name",
+  "last_name",
+  "mobile_number",
+  "state",
+  "address",
+  "qualification",
+  "experience",
+  "skills",
+  "languages_known",
+  "availability_of_work",
+];
+
+export const VOLUNTEER_FIELDS = [
+  "first_name",
+  "last_name",
+  "mobile_number",
+  "state",
+  "address",
+  "qualification",
+  "no_of_hours",
+  "purpose",
+];
+
 /* Fields that show the red * (job_experiences is optional). */
 export const REQUIRED_FIELDS = new Set([
   ...EMPLOYEE_FIELDS.filter((f) => f !== "job_experiences"),
   ...EMPLOYER_FIELDS,
+  ...TRAINER_FIELDS,
+  ...VOLUNTEER_FIELDS,
 ]);
 
 /* ------------------------------------------------------------------ */
@@ -70,6 +96,12 @@ export const sanitizers = {
   company_name: (v) => lead(v.replace(/[^\p{L}\d\s&.,'()-]/gu, "")).slice(0, 100),
   job_experiences: (v) => lead(v).slice(0, 500),
 
+  // trainer / volunteer
+  qualification: (v) => lead(v.replace(/[^\p{L}\d\s&.,'()/+-]/gu, "")).slice(0, 100),
+  experience: clean.years, // years, e.g. 5 or 2.5
+  no_of_hours: clean.hours, // up to 3 digits
+  purpose: (v) => lead(v).slice(0, 1000),
+
   // no spaces allowed
   email: noSpaces,
   head_email: noSpaces,
@@ -82,6 +114,8 @@ export const fieldInputProps = {
   mobile_number: { inputMode: "numeric", maxLength: 10 },
   company_contact: { inputMode: "numeric", maxLength: 10 },
   head_contact: { inputMode: "numeric", maxLength: 10 },
+  experience: { inputMode: "decimal" },
+  no_of_hours: { inputMode: "numeric", maxLength: 3 },
   email: { inputMode: "email" },
   head_email: { inputMode: "email" },
   company_website: { inputMode: "url" },
@@ -146,6 +180,17 @@ export const validators = {
       : !/^\p{L}[\p{L}\s,]*$/u.test(str(v))
       ? "Enter languages as letters separated by commas (e.g. English, Hindi)."
       : undefined,
+
+  /* ---------- Trainer / Volunteer ---------- */
+  qualification: textField("Qualification", {
+    min: 2,
+    max: 100,
+    re: /^[\p{L}\d][\p{L}\d\s&.,'()/+-]*$/u,
+    reMsg: "Qualification contains invalid characters.",
+  }),
+  experience: (v) => V.num(v, "Experience (years)", 0, 60),
+  no_of_hours: (v) => V.num(v, "Number of hours", 1, 999),
+  purpose: textField("Purpose", { min: 5, max: 1000 }),
 
   /* ---------- Employer ---------- */
   company_name: textField("Company name", {

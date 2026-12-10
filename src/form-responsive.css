@@ -2,7 +2,7 @@
 .form-field-error,.field-error,.error-label{display:block;width:100%;margin:5px 0 0;color:#d32f2f;font-size:12px;line-height:1.4;text-align:left}
 .form-field-success{color:#237a43;font-size:13px}
 input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="true"]{border-color:#d32f2f!important;outline-color:#d32f2f}
-.MuiDialog-root .MuiDialog-paper{width:min(960px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);margin:16px;overflow:hidden}
+.MuiDialog-root .MuiDialog-paper{max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);margin:16px;overflow:hidden}
 .MuiDialog-root .MuiDialogContent-root{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .MuiDialog-root .MuiDialogContent-root .MuiGrid-container,.MuiDialog-root .MuiDialogContent-root .MuiGrid-item{min-width:0}
 .MuiModal-root .MuiBox-root{box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}

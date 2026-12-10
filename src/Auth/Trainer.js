@@ -20,11 +20,34 @@ import {
   RegSelect,
   RegPassword,
   RegFile,
+  I,
   useIsMobile,
 } from "./FormParts";
 import countryStateData from "./countryStateData";
-import { V, clean, useFieldErrors } from "./validation";
+import { V, clean, useFieldErrors, parseServerError, focusFirstError } from "./validation";
 
+const DOC_TYPES = ".pdf,.jpg,.jpeg,.png";
+const RESUME_TYPES = ".pdf,.doc,.docx";
+
+/* backend field name -> form field key, so server messages land under the right field */
+const SERVER_FIELDS = {
+  first_name: "fname",
+  last_name: "lname",
+  email: "email",
+  password: "password",
+  mobile_number: "mobile",
+  address: "address",
+  country: "country",
+  state: "state",
+  languages_known: "languages",
+  qualification: "qualification",
+  availability_of_work: "availability",
+  job_experience: "experience",
+  skills: "skills",
+  aadhaar_card: "aadhaar",
+  pan_card: "pan",
+  resume: "resume",
+};
 
 function Trainer({ open, onClose }) {
   const isMobile = useIsMobile();
@@ -48,9 +71,6 @@ function Trainer({ open, onClose }) {
   const [skills, setSkills] = useState("");
   const [willing_to_relocate, setWillingToRelocate] = useState(false);
   const [availability_of_work, setWorkAvailability] = useState("");
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState("error");
   const [loading, setLoading] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
@@ -73,34 +93,29 @@ function Trainer({ open, onClose }) {
     resume: V.file(resume, "resume"),
     address: V.min(useraddress, "Address", 5),
   });
-  const { errors, clr, chg, blur, submit } = useFieldErrors(getErrors);
-
-  const handleSnackbarClose = () => setSnackbarOpen(false);
+  const { errors, setErrors, clr, chg, blur, submit } = useFieldErrors(getErrors);
 
   const handleCountryChange = (e) => {
     const value = e.target.value;
     setCountry(value);
     setStates(countryStateData[value] || []);
     setState("");
-  };
-
-  const showError = (message) => {
-    setSnackbarMessage(message);
-    setSnackbarSeverity("error");
-    setSnackbarOpen(true);
+    clr("country");
+    clr("state");
   };
 
   const handleSubmit = () => {
-    if (!submit()) return showError("Please fix the highlighted fields.");
+    if (loading) return;
+    if (!submit()) return;
 
     setLoading(true);
     const formData = new FormData();
-    formData.append("first_name", userfname);
-    formData.append("last_name", userlname);
-    formData.append("email", useremail);
+    formData.append("first_name", userfname.trim());
+    formData.append("last_name", userlname.trim());
+    formData.append("email", useremail.trim());
     formData.append("password", userpassword);
     formData.append("mobile_number", usermobile);
-    formData.append("address", useraddress);
+    formData.append("address", useraddress.trim());
     formData.append("country", country);
     formData.append("state", state);
     formData.append("willing_to_relocate", willing_to_relocate);
@@ -117,35 +132,21 @@ function Trainer({ open, onClose }) {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then(() => {
+        setPopupMessage(`Your trainer account has been created. Please check "${useremail.trim()}" for the next steps.`);
         setShowPopup(true);
-        setPopupMessage(`User successfully registered! Please check "${useremail}"!`);
         setTimeout(() => {
           setShowPopup(false);
           navigate("/login");
         }, 4000);
       })
       .catch((error) => {
-        let errorMessage = "An error occurred. Please try again.";
-        if (error.response) {
-          switch (error.response.status) {
-            case 400:
-              errorMessage = "Bad Request: Email already registered.";
-              break;
-            case 401:
-              errorMessage = "Unauthorized: Please log in and try again.";
-              break;
-            case 404:
-              errorMessage = "Not Found: The requested resource could not be found.";
-              break;
-            case 500:
-              errorMessage = "Internal Server Error: Something went wrong on the server.";
-              break;
-            default:
-              errorMessage = `Error: Something went wrong. Status code: ${error.response.status}`;
-          }
+        // Errors stay on the form: under the field the server complained about,
+        // or in the banner at the top when it is not about one field.
+        const { fields } = parseServerError(error, SERVER_FIELDS, "email");
+        if (Object.keys(fields).length) {
+          setErrors((p) => ({ ...p, ...fields }));
+          focusFirstError();
         }
-        setShowPopup(true);
-        setPopupMessage(errorMessage);
       })
       .finally(() => setLoading(false));
   };
@@ -160,18 +161,13 @@ function Trainer({ open, onClose }) {
         </div>
       )}
 
+      {/* success only - errors are always shown inside the form */}
       <CenterPopup
         open={showPopup}
-        severity={/successfully/i.test(popupMessage) ? "success" : "error"}
-        title={/successfully/i.test(popupMessage) ? "Registration successful" : "Registration failed"}
+        severity="success"
+        title="Registration successful"
         message={popupMessage}
         onClose={() => setShowPopup(false)}
-      />
-      <CenterPopup
-        open={snackbarOpen}
-        severity={snackbarSeverity}
-        message={snackbarMessage}
-        onClose={handleSnackbarClose}
       />
 
       <DialogContent className="reg-content">
@@ -180,6 +176,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6}>
             <RegField
               label="First name"
+              icon={I.person}
               hint="Your first name"
               value={userfname}
               onChange={chg(setUserfname, "fname", clean.name)} onBlur={() => blur("fname")} error={errors.fname}
@@ -188,6 +185,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6}>
             <RegField
               label="Last name"
+              icon={I.person}
               hint="Your last name"
               value={userlname}
               onChange={chg(setUserlname, "lname", clean.name)} onBlur={() => blur("lname")} error={errors.lname}
@@ -197,6 +195,7 @@ function Trainer({ open, onClose }) {
             <RegField
               label="Email"
               type="email"
+              icon={I.email}
               hint="Email address used to sign in"
               value={useremail}
               onChange={chg(setEmail, "email")} onBlur={() => blur("email")} error={errors.email}
@@ -215,6 +214,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Mobile Number"
+              icon={I.phone}
               hint="10-digit mobile number" inputProps={{ inputMode: "numeric", maxLength: 10 }}
               value={usermobile}
               onChange={chg(setMobile, "mobile", clean.digits)} onBlur={() => blur("mobile")} error={errors.mobile}
@@ -223,9 +223,10 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="Country"
+              icon={I.country}
               hint="Country you live in"
               value={country}
-              onChange={(e) => { handleCountryChange(e); clr("country"); }} error={errors.country}
+              onChange={handleCountryChange} error={errors.country}
             >
               {Object.keys(countryStateData).map((countryName) => (
                 <MenuItem key={countryName} value={countryName}>
@@ -237,6 +238,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="State"
+              icon={I.place}
               hint={country ? "State / province" : "Select a country first"}
               value={state}
               onChange={chg(setState, "state")} error={errors.state}
@@ -254,6 +256,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Languages Known"
+              icon={I.language}
               hint="Separate languages with commas"
               value={languages_known}
               onChange={chg(setKnownLanguages, "languages", clean.list)} onBlur={() => blur("languages")} error={errors.languages}
@@ -262,7 +265,8 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Experience"
-              hint="Years of experience"
+              icon={I.work}
+              hint="Years of experience" inputProps={{ inputMode: "decimal", maxLength: 4 }}
               value={experience}
               onChange={chg(setExperience, "experience", clean.years)} onBlur={() => blur("experience")} error={errors.experience}
             />
@@ -270,6 +274,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegField
               label="Skills"
+              icon={I.skills}
               hint="Separate skills with commas"
               value={skills}
               onChange={chg(setSkills, "skills")} onBlur={() => blur("skills")} error={errors.skills}
@@ -278,6 +283,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="Availability of Work"
+              icon={I.time}
               hint="How you can work"
               value={availability_of_work}
               onChange={chg(setWorkAvailability, "availability")} onBlur={() => blur("availability")} error={errors.availability}
@@ -290,6 +296,7 @@ function Trainer({ open, onClose }) {
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect
               label="Qualification"
+              icon={I.school}
               hint="Highest qualification"
               value={qualification}
               onChange={chg(setQualification, "qualification")} onBlur={() => blur("qualification")} error={errors.qualification}
@@ -315,13 +322,16 @@ function Trainer({ open, onClose }) {
 
           {/* Documents */}
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="PAN Card" onChange={(e) => { setPancard(e.target.files[0]); clr("pan"); }} error={errors.pan} />
+            <RegFile label="PAN Card" required hint="PDF, JPG or PNG" accept={DOC_TYPES}
+              value={pancard} onChange={(f) => { setPancard(f); clr("pan"); }} error={errors.pan} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="Aadhaar Card" onChange={(e) => { setAadhar(e.target.files[0]); clr("aadhaar"); }} error={errors.aadhaar} />
+            <RegFile label="Aadhaar Card" required hint="PDF, JPG or PNG" accept={DOC_TYPES}
+              value={Adhar} onChange={(f) => { setAadhar(f); clr("aadhaar"); }} error={errors.aadhaar} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile hint="Resume" onChange={(e) => { setResume(e.target.files[0]); clr("resume"); }} error={errors.resume} />
+            <RegFile label="Resume" required hint="PDF, DOC or DOCX" accept={RESUME_TYPES}
+              value={resume} onChange={(f) => { setResume(f); clr("resume"); }} error={errors.resume} />
           </Grid>
 
           {/* Address */}
@@ -342,7 +352,7 @@ function Trainer({ open, onClose }) {
         <Button onClick={onClose} color="secondary">
           Cancel
         </Button>
-        <Button onClick={handleSubmit} color="primary">
+        <Button onClick={handleSubmit} color="primary" disabled={loading}>
           Register
         </Button>
       </DialogActions>

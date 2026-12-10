@@ -41,7 +41,7 @@ const ADMIN_MENU = [
   ["Trainers", "/trainers", <SportsGymnasticsIcon />],
 ];
 
-export default function Sidenav() {
+export default function Sidenav({ hideLogout = false }) {
   const navigate = useNavigate();
   const { pathname, isEmployee, isEmployer, isTrainer, isAdmin } = useRole();
 
@@ -57,7 +57,7 @@ export default function Sidenav() {
   }, [pathname]);
 
   const handleLogout = () => {
-    ["access_token", "refresh_token", "is_employee", "is_employer", "is_admin", "is_trainer"]
+    ["access_token", "refresh_token", "is_employee", "is_employer", "is_admin", "is_trainer", "is_volunteer"]
       .forEach((k) => localStorage.removeItem(k));
     navigate("/login");
     window.location.reload();
@@ -77,7 +77,7 @@ export default function Sidenav() {
             {label}
           </Link>
         ))}
-        {menu.length > 0 && (
+        {menu.length > 0 && !hideLogout && (
           <button type="button" className="ajh-nav-item" onClick={handleLogout}>
             <LogoutIcon />
             Logout

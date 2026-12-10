@@ -6,9 +6,9 @@ import { useState, useEffect } from "react";
 import TablePagination from "@mui/material/TablePagination";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
-import Switch from "@mui/material/Switch";
+import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import axios from "axios";
-import { CircularProgress, Tooltip } from "@mui/material";
+import { CircularProgress } from "@mui/material";
 import "./jobs.css";
 import "../ajhdash/dashboard-theme.css";
 import "./jobs-cards.css";
@@ -251,23 +251,15 @@ export default function Jobs() {
             </span>
 
             <div className="ajh-actions">
-              <Tooltip title="View applicants">
-                <button type="button" className="ajh-icon-btn" aria-label="View applicants" onClick={() => handleOpenDialog(row.code)}>
-                  <VisibilityIcon fontSize="small" />
-                </button>
-              </Tooltip>
-              <Tooltip title="Edit">
-                <button type="button" className="ajh-icon-btn" aria-label="Edit job" onClick={() => openEditJobModal(row)}>
-                  <EditIcon fontSize="small" />
-                </button>
-              </Tooltip>
-              <Tooltip title={row.activation_status ? "Deactivate Job" : "Activate Job"} arrow>
-                <Switch
-                  checked={!!row.activation_status}
-                  onChange={() => handleActive(row)}
-                  inputProps={{ "aria-label": "Activate or deactivate job" }}
-                />
-              </Tooltip>
+              <button type="button" className="ajh-text-btn" onClick={() => handleOpenDialog(row.code)}>
+                <VisibilityIcon fontSize="small" /> View
+              </button>
+              <button type="button" className="ajh-text-btn" onClick={() => openEditJobModal(row)}>
+                <EditIcon fontSize="small" /> Edit
+              </button>
+              <button type="button" className={`ajh-text-btn${row.activation_status ? " off" : ""}`} onClick={() => handleActive(row)}>
+                <PowerSettingsNewIcon fontSize="small" /> {row.activation_status ? "Deactivate" : "Activate"}
+              </button>
             </div>
           </article>
         ))}

@@ -352,7 +352,7 @@
 }
 .MuiDialog-paper.jd-paper button.jd-btn-outline { background: #fff !important; color: #1c0a66 !important; }
 .MuiDialog-paper.jd-paper button.jd-btn-fill { background: linear-gradient(90deg, #3a0ca3, #5a1fe0) !important; color: #fff !important; }
-.MuiDialog-paper.jd-paper button.jd-x { padding: 0 !important; background: transparent !important; color: #fff !important; }
+.MuiDialog-paper.jd-paper button.jd-x { padding: 0 !important; background: red !important; color: #fff !important; }
 .jd-paper .jd-body { overflow-x: hidden; box-sizing: border-box; min-width: 0; }
 .jd-paper .jd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .jd-paper .jd-col, .jd-paper .jd-row { min-width: 0; }
@@ -421,3 +421,11 @@
 }
 .jd-paper .jd-loading p { margin: 12px 0 0; font-weight: 700; color: #1c0a66; }
 .jd-paper .jd-present { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* clear (x) button inside the search fields */
+.ajh-search .ajh-field .ajh-clear {
+  flex: 0 0 auto; width: 26px !important; height: 26px; margin: 0 !important; padding: 0 !important;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: #eef0f8; color: #5b5391; cursor: pointer;
+}
+.ajh-search .ajh-field .ajh-clear:hover { background: #dfe3f4; }

@@ -150,6 +150,9 @@
   border: 2px solid #c5d0ea;
   box-shadow: none;
 }
+
+
+
 .MuiDialog-paper .reg-wizard-actions .MuiButton-root.reg-btn-back,
 .MuiDialog-paper .reg-wizard-actions .MuiButton-root.reg-btn-back:last-child {
   color: #0b2a6f;
@@ -168,3 +171,6 @@
   .MuiDialog-paper .reg-wizard-actions .MuiButton-root { order: 0; }
   .MuiDialog-paper .reg-wizard-actions .reg-btn-back.MuiButton-root { order: 1; }
 }
+
+/* skills dropdown must appear above the registration dialog */
+.MuiAutocomplete-popper { z-index: 2500 !important; }

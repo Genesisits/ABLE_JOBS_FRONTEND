@@ -59,7 +59,7 @@ export default function PeopleAdded() {
 
   if (!token || !isAdmin) {
     return (
-      <Layout>
+      <Layout hideLogout>
         <div className="pa-empty">
           <h2>Access restricted</h2>
           <p>{token ? "This page can only be accessed by admins." : "Please sign in with an admin account to view this page."}</p>

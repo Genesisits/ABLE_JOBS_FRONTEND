@@ -67,7 +67,7 @@ export default function TrainerDashboard() {
   // 2) not a trainer (or not signed in / profile failed to load)
   if (!allowed) {
     return (
-      <Layout>
+      <Layout hideLogout>
         <div className="reports-page">
           <Paper sx={{ p: 4, textAlign: "center", maxWidth: 520, mx: "auto", mt: 6 }}>
             <h2 style={{ marginTop: 0 }}>Access restricted</h2>

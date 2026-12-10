@@ -68,7 +68,9 @@
   border-radius: 999px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+  margin: 0px auto;
 }
+
 .cp-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(8, 33, 90, 0.35); }
 .cp-btn:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
 

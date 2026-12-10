@@ -32,14 +32,14 @@ const FIX = `
   .ajh-side{width:95%}
 }`;
 
-export default function Layout({ children, bare = false }) {
+export default function Layout({ children, bare = false, hideLogout = false }) {
   const { pathname } = useRole();
   const [l1, l2, sub] = HERO[pathname] || DEFAULT_HERO;
 
   return (
     <div className="ajh-shell">
       <style>{FIX}</style>
-      <Sidenav />
+      <Sidenav hideLogout={hideLogout} />
       <main className="ajh-main">
         <section className="ajh-hero">
           <div className="ajh-hero-text">

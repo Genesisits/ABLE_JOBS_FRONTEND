@@ -16,6 +16,7 @@ import {
   FormControlLabel,
   Typography,
   Checkbox,
+  MenuItem,
 } from "@mui/material";
 import axios from "axios";
 import {
@@ -28,6 +29,8 @@ import { CheckBox } from "@mui/icons-material";
 import {
   EMPLOYEE_FIELDS,
   EMPLOYER_FIELDS,
+  TRAINER_FIELDS,
+  VOLUNTEER_FIELDS,
   REQUIRED_FIELDS,
   fieldInputProps,
   sanitizers,
@@ -95,6 +98,64 @@ const fieldLabels = {
   languages_known: "Languages Known",
   willing_to_relocate: "Willing to Relocate",
 };
+
+/* ---- Trainer / Volunteer: what the card shows and what the edit dialog asks ---- */
+const yesNo = (v) => (v === true ? "Yes" : "No");
+const years = (v) => (v === "" || v == null ? "" : `${v} year${Number(v) === 1 ? "" : "s"}`);
+const TRAINER_VIEW = [
+  ["Mobile Number", "mobile_number"],
+  ["State", "state"],
+  ["Address", "address"],
+  ["Qualification", "qualification"],
+  ["Experience", "experience", years],
+  ["Skills", "skills"],
+  ["Languages Known", "languages_known"],
+  ["Availability of Work", "availability_of_work"],
+  ["Willing to Relocate", "willing_to_relocate", yesNo],
+];
+const VOLUNTEER_VIEW = [
+  ["Mobile Number", "mobile_number"],
+  ["State", "state"],
+  ["Address", "address"],
+  ["Qualification", "qualification"],
+  ["Hours Available", "no_of_hours", (v) => (v ? `${v} hour${Number(v) === 1 ? "" : "s"}` : "")],
+  ["Purpose", "purpose"],
+];
+const AVAILABILITY = [
+  ["hybrid", "Hybrid"],
+  ["remote", "Remote"],
+  ["location-based", "Location based"],
+];
+const PERSON_FORM = [
+  { section: "Personal Details" },
+  { name: "first_name", label: "First Name" },
+  { name: "last_name", label: "Last Name" },
+  { name: "mobile_number", label: "Mobile Number" },
+  { name: "state", label: "State" },
+  { name: "address", label: "Address", wide: true, multiline: true },
+];
+const TRAINER_FORM = [
+  ...PERSON_FORM,
+  { section: "Professional Details" },
+  { name: "qualification", label: "Qualification" },
+  { name: "experience", label: "Experience (years)" },
+  { name: "skills", label: "Skills" },
+  { name: "languages_known", label: "Languages Known" },
+  { name: "availability_of_work", label: "Availability of Work", options: AVAILABILITY },
+  { name: "willing_to_relocate", label: "Willing to Relocate", check: true },
+];
+const VOLUNTEER_FORM = [
+  ...PERSON_FORM,
+  { section: "Volunteering Details" },
+  { name: "qualification", label: "Qualification" },
+  { name: "no_of_hours", label: "Number of Hours" },
+  { name: "purpose", label: "Purpose", wide: true, multiline: true },
+];
+const FORMS = {
+  Trainer: { fields: TRAINER_FIELDS, form: TRAINER_FORM, view: TRAINER_VIEW, extra: ["willing_to_relocate"] },
+  Volunteer: { fields: VOLUNTEER_FIELDS, form: VOLUNTEER_FORM, view: VOLUNTEER_VIEW, extra: [] },
+};
+
 const Profile = () => {
   const [userType, setUserType] = useState("");
   const [user, setUser] = useState({
@@ -116,6 +177,7 @@ const Profile = () => {
   const [previewUrl, setPreviewUrl] = useState("");
   const [uploading, setUploading] = useState(false); // image upload only (keeps the page mounted)
   const [errors, setErrors] = useState({});
+  const [imageError, setImageError] = useState(""); // photo errors are shown inline, not in a pop-up
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -173,7 +235,8 @@ const Profile = () => {
 
   const handleSaveChanges = async () => {
     // Validate before anything else so the dialog stays open on errors.
-    const fields = userType === "Employee" ? EMPLOYEE_FIELDS : EMPLOYER_FIELDS;
+    const person = FORMS[userType];
+    const fields = person ? person.fields : userType === "Employee" ? EMPLOYEE_FIELDS : EMPLOYER_FIELDS;
     const newErrors = validateFields(fields, user);
     setErrors(newErrors);
     const firstInvalid = fields.find((f) => newErrors[f]);
@@ -186,6 +249,7 @@ const Profile = () => {
     }
 
     setLoading(true);
+    let keepOpen = false;
     try {
       const formData = new FormData();
 
@@ -197,7 +261,11 @@ const Profile = () => {
         "profile_image", // URL string, uploaded separately
       ];
 
+      // Trainer / Volunteer: send only the fields on the form (the page also holds
+      // file links and ids that must not be posted back).
+      const allowed = person ? [...person.fields, ...person.extra] : null;
       Object.entries(user).forEach(([key, value]) => {
+        if (allowed && !allowed.includes(key)) return;
         if (!restrictedFields.includes(key)) {
           formData.append(key, typeof value === "string" ? value.trim() : value); // Attach only non-restricted fields
         }
@@ -222,13 +290,35 @@ const Profile = () => {
         }, 500);
       }
     } catch (error) {
-      setSnackbar({
-        open: true,
-        message: "Failed to update profile",
-        severity: "error",
-      });
+      // Every server error is shown on a field and the dialog stays open (no pop-up).
+      const data = error.response && error.response.data;
+      const fieldErrs = {};
+      const flat = (v) =>
+        Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : String(v);
+      const add = (k, msg) => {
+        if (!msg) return;
+        fieldErrs[k] = fieldErrs[k] ? `${fieldErrs[k]} ${msg}` : msg;
+      };
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        Object.entries(data).forEach(([k, v]) => add(fields.includes(k) ? k : fields[0], flat(v)));
+      } else if (typeof data === "string" && data.length < 300 && !/<html/i.test(data)) {
+        add(fields[0], data);
+      }
+      if (!Object.keys(fieldErrs).length) {
+        add(
+          fields[0],
+          !error.response
+            ? "Cannot reach the server. Please check your internet connection and try again."
+            : error.response.status >= 500
+            ? "The server ran into a problem. Please try again in a moment."
+            : "Failed to update profile. Please review the details and try again."
+        );
+      }
+      keepOpen = true;
+      setErrors(fieldErrs);
+      setTimeout(() => document.querySelector(`[name="${Object.keys(fieldErrs)[0]}"]`)?.focus(), 0);
     } finally {
-      handleDialogClose();
+      if (!keepOpen) handleDialogClose();
       setLoading(false);
     }
   };
@@ -256,24 +346,15 @@ const Profile = () => {
     if (!file) return;
 
     if (!validImageTypes.includes(file.type)) {
-      setSnackbar({
-        open: true,
-        title: "Invalid file",
-        message: "Please upload a valid image file (JPEG, PNG, WEBP, or GIF).",
-        severity: "error",
-      });
+      setImageError("Please upload a valid image file (JPEG, PNG, WEBP, or GIF).");
       return;
     }
     if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
-      setSnackbar({
-        open: true,
-        title: "Image too large",
-        message: `Please choose an image smaller than ${MAX_IMAGE_MB} MB.`,
-        severity: "error",
-      });
+      setImageError(`Please choose an image smaller than ${MAX_IMAGE_MB} MB.`);
       return;
     }
 
+    setImageError("");
     clearPreview();
     setImageFile(file);
     setPreviewUrl(URL.createObjectURL(file));
@@ -282,6 +363,7 @@ const Profile = () => {
 
   const handleImageCancel = () => {
     if (uploading) return;
+    setImageError("");
     setConfirmOpen(false);
     clearPreview();
   };
@@ -289,12 +371,7 @@ const Profile = () => {
   // Step 2: user confirms in the popup -> upload -> success / error popup.
   const handleImageUpload = async () => {
     if (!imageFile) {
-      setSnackbar({
-        open: true,
-        title: "No image selected",
-        message: "Please select an image to upload.",
-        severity: "warning",
-      });
+      setImageError("Please select an image to upload.");
       return;
     }
 
@@ -302,6 +379,7 @@ const Profile = () => {
     formData.append("image", imageFile);
 
     setUploading(true);
+    setImageError("");
     try {
       const response = await axios.post(PROFILE_UPDATE_IMAGE, formData, {
         headers: {
@@ -325,23 +403,15 @@ const Profile = () => {
           severity: "success",
         });
       } else {
-        setSnackbar({
-          open: true,
-          title: "Update failed",
-          message: "Unexpected response from the server. Please try again.",
-          severity: "error",
-        });
+        setImageError("Unexpected response from the server. Please try again.");
       }
     } catch (error) {
-      setSnackbar({
-        open: true,
-        title: "Update failed",
-        message:
-          error?.response?.data?.message ||
+      setImageError(
+        error?.response?.data?.message ||
           error?.response?.data?.error ||
-          "Failed to upload image. Please try again.",
-        severity: "error",
-      });
+          error?.response?.data?.image?.[0] ||
+          "Failed to upload image. Please try again."
+      );
     } finally {
       setUploading(false);
     }
@@ -387,6 +457,11 @@ const Profile = () => {
               <CameraAltIcon />
             </label>
           </div>
+          {imageError && !confirmOpen && (
+            <p role="alert" style={{ color: "#d32f2f", fontSize: "0.8rem", margin: "6px 0 0", textAlign: "center" }}>
+              {imageError}
+            </p>
+          )}
           <div className="image-upload">
             <input
               accept="image/*"
@@ -527,6 +602,32 @@ const Profile = () => {
             </>
           )}
 
+          {FORMS[userType] && (
+            <>
+              <h2 className="profile-name">{`${user.first_name ?? ""} ${user.last_name ?? ""}`}</h2>
+              <div className="profile-info" style={{ width: "100%" }}>
+                {FORMS[userType].view.map(([label, key, fmt]) => {
+                  const raw = user[key];
+                  const shown = fmt ? fmt(raw) : raw;
+                  return (
+                    <div className="info-item" key={key}>
+                      <span className="info-label">{label}:</span>
+                      <span className="info-value">{shown === "" || shown == null ? "—" : shown}</span>
+                    </div>
+                  );
+                })}
+                {user.resume && (
+                  <div className="info-item">
+                    <span className="info-label">Resume:</span>
+                    <span className="info-value">
+                      <a href={user.resume} target="_blank" rel="noopener noreferrer">View resume</a>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
           <button className="edit-button" onClick={handleDialogOpen}>
             Edit Profile
           </button>
@@ -566,6 +667,11 @@ const Profile = () => {
           <Typography variant="body2" sx={{ color: "#666", mt: 0.5 }}>
             Do you want to use this photo as your profile picture?
           </Typography>
+          {imageError && (
+            <Typography role="alert" variant="body2" sx={{ color: "#d32f2f", mt: 1 }}>
+              {imageError}
+            </Typography>
+          )}
         </DialogContent>
         <DialogActions sx={{ p: 2, borderTop: "1px solid #e3e6f2" }}>
           <Button
@@ -606,6 +712,62 @@ const Profile = () => {
         <DialogTitle sx={{ fontWeight: 600, color: "#3b4380", borderBottom: "1px solid #e3e6f2" }}>
           Update Profile
         </DialogTitle>
+        {FORMS[userType] && (
+          <DialogContent sx={{ pt: "20px !important" }}>
+            <Grid container spacing={2.5}>
+              {FORMS[userType].form.map((f, i) => {
+                if (f.section) {
+                  return (
+                    <Grid item xs={12} key={`s${i}`}>
+                      <Typography sx={sectionTitleSx}>{f.section}</Typography>
+                    </Grid>
+                  );
+                }
+                if (f.check) {
+                  return (
+                    <Grid item xs={12} sm={6} key={f.name}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={user[f.name] === true}
+                            onChange={(e) => handleInputChange({ target: { name: f.name, value: e.target.checked } })}
+                            color="primary"
+                          />
+                        }
+                        label={<Typography sx={{ color: "black" }}>{f.label}</Typography>}
+                      />
+                    </Grid>
+                  );
+                }
+                return (
+                  <Grid item xs={12} sm={f.wide ? 12 : 6} key={f.name}>
+                    <TextField
+                      label={f.label}
+                      fullWidth
+                      select={Boolean(f.options)}
+                      multiline={Boolean(f.multiline)}
+                      minRows={f.multiline ? 2 : undefined}
+                      value={user[f.name] ?? ""}
+                      name={f.name}
+                      onChange={handleInputChange}
+                      required={REQUIRED_FIELDS.has(f.name)}
+                      onBlur={f.options ? undefined : handleBlur}
+                      error={Boolean(errors[f.name])}
+                      helperText={errors[f.name]}
+                      inputProps={fieldInputProps[f.name]}
+                      sx={textFieldStyles}
+                    >
+                      {f.options &&
+                        f.options.map(([value, label]) => (
+                          <MenuItem key={value} value={value}>{label}</MenuItem>
+                        ))}
+                    </TextField>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          </DialogContent>
+        )}
         {userType === "Employee" && (
           <DialogContent sx={{ pt: "20px !important" }}>
             <Grid container spacing={2.5}>

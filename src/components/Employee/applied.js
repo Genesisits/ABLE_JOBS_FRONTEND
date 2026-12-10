@@ -105,11 +105,9 @@ useEffect(() => {
                         if (column.id === "status") {
                           return (
                             <TableCell key={column.id} data-label={column.label}>
-                              <VisibilityIcon
-                                style={{ cursor: "pointer", marginLeft: "12%" }}
-                                fontSize="small"
-                                onClick={() => handleOpenDialog(row)} 
-                              />
+                              <button type="button" className="ajh-text-btn" onClick={() => handleOpenDialog(row)}>
+                                <VisibilityIcon fontSize="small" /> View
+                              </button>
                             </TableCell>
                           );
                         }

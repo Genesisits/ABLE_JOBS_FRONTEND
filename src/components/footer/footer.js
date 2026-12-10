@@ -20,7 +20,6 @@ const COLUMNS = [
       ["Find Jobs", "/alljobs"],
       ["Create Account", "/register"],
       ["My Applications", "/applied"],
-      ["Training Support", "/trainer-dashboard"],
     ],
   },
   {
@@ -38,7 +37,6 @@ const COLUMNS = [
       ["About Us", "/about"],
       ["Blog", "/blog"],
       ["Gallery", "/gallery"],
-      ["Volunteer", "/volunteer"],
       ["Contact Us", "/contact"],
     ],
   },

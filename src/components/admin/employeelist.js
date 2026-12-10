@@ -19,7 +19,6 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import Switch from "@mui/material/Switch";
 import axios from "axios";
-import Tooltip from "@mui/material/Tooltip";  // Import Tooltip from Material-UI
 
 const columns = [
   { id: "first_name", label: "First Name", minWidth: 100 },
@@ -159,26 +158,11 @@ export default function Trainers() {
                                   margin: "0",
                                 }}
                               >
-                                <Tooltip title="Resume" arrow>
-                                  <button
-                                    onClick={(e) => window.open(row.resume)}
-                                    style={{
-                                      padding: "0",
-                                      border: "none",
-                                      background: "none",
-                                      margin: "1px",
-                                    }}
-                                  >
+                                <button type="button" className="ajh-text-btn" onClick={(e) => window.open(row.resume)}>
                                     <img
                                       src={Resume}
-                                      style={{
-                                        width: "25px",
-                                        height: "25px",
-                                        margin: "0",
-                                      }}
-                                    />
-                                  </button>
-                                </Tooltip>
+                                      
+                                    /> Resume</button>
                               </div>
                             </TableCell>
                           );

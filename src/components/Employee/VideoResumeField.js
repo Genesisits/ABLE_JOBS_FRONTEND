@@ -1,5 +1,5 @@
 import { notify } from "../notify/Notify";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Box, Button, Typography, IconButton } from "@mui/material";
 import VideocamIcon from "@mui/icons-material/Videocam";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
@@ -40,6 +40,18 @@ const VideoResumeField = ({ value, onChange, onError }) => {
   const inputRef = useRef(null);
   const [recorderOpen, setRecorderOpen] = useState(false);
   const [duration, setDuration] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  // Preview of the chosen / recorded video; the object URL is freed when it changes.
+  useEffect(() => {
+    if (!value) {
+      setPreviewUrl("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(value);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [value]);
 
   const fail = (msg) => {
     if (onError) onError(msg);
@@ -99,16 +111,17 @@ const VideoResumeField = ({ value, onChange, onError }) => {
           </Button>
         </Box>
       ) : (
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            p: 1,
-            border: "1px solid #ccc",
-            borderRadius: 1,
-          }}
-        >
+        <Box sx={{ border: "1px solid #ccc", borderRadius: 1, p: 1 }}>
+        {previewUrl && (
+          <video
+            src={previewUrl}
+            controls
+            playsInline
+            preload="metadata"
+            style={{ width: "100%", maxHeight: 260, borderRadius: 8, background: "#000", display: "block", marginBottom: 8 }}
+          />
+        )}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <VideocamIcon color="primary" />
           <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-all" }}>
             {value.name}
@@ -118,6 +131,7 @@ const VideoResumeField = ({ value, onChange, onError }) => {
           <IconButton size="small" onClick={clear} aria-label="Remove video">
             <CloseIcon fontSize="small" />
           </IconButton>
+        </Box>
         </Box>
       )}
 

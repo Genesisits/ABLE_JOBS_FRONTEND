@@ -217,3 +217,33 @@
 }
 .ajh-list .ajh-ditem a { color: var(--ajh-blue, #1b4fd8); text-decoration: none; }
 .ajh-list .ajh-ditem a:hover { text-decoration: underline; }
+
+/* ---------- action buttons (View / Edit / Activate) ---------- */
+/* desktop + tablet: a neat column on the right of the card */
+.ajh-list .ajh-actions {
+  flex: 0 0 150px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+}
+.ajh-list .ajh-actions .ajh-text-btn { width: 100%; justify-content: center; }
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .ajh-list .ajh-actions { flex-basis: 130px; }
+}
+
+/* phone: buttons in one row under the card, equal width, wrap if needed */
+@media (max-width: 760px) {
+  .ajh-list .ajh-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .ajh-list .ajh-actions .ajh-text-btn { flex: 1 1 calc(33% - 10px); min-width: 96px; padding: 10px 8px; }
+}
+@media (max-width: 380px) {
+  .ajh-list .ajh-actions .ajh-text-btn { flex-basis: 100%; }
+}
