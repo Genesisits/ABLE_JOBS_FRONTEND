@@ -16,6 +16,7 @@ const industries = [
   "Tele Communications",
   "Healthcare and pharmaceuticals",
   "Education and Training",
+  "Other",
 ];
 
 const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
@@ -36,7 +37,6 @@ const SERVER_FIELDS = {
   head_last_name: "head_last_name",
   head_email: "represent_mail",
   head_contact: "represent_number",
-  head_designation: "designation",
   pan: "Pan",
   gst_file: "Gst",
   company_logo: "company_logo",
@@ -51,6 +51,7 @@ function Employerregister({ open, onClose }) {
   const [company_email, setEmail] = useState("");
   const [company_website, setCompanywebsite] = useState("");
   const [Industry, setIndustry] = useState("");
+  const [otherIndustry, setOtherIndustry] = useState("");
   const [Location, setLocation] = useState("");
   const [Gst, setGst] = useState(null);
   const [password, setPassword] = useState("");
@@ -64,7 +65,6 @@ function Employerregister({ open, onClose }) {
   const [represent_number, setRepresentNumber] = useState("");
   const [Pan, setPan] = useState(null);
   const [registration, setRegistration] = useState(null);
-  const [designation, setDesignation] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -73,8 +73,9 @@ function Employerregister({ open, onClose }) {
     companyName: V.req(companyName, "Company name"),
     company_email: V.email(company_email, "Company email"),
     company_contact: V.mobile(company_contact, "Company contact"),
-    company_website: V.url(company_website, "Company website"),
+    company_website: V.url(company_website, "Company website", false),
     Industry: V.req(Industry, "Industry"),
+    otherIndustry: Industry === "Other" ? V.req(otherIndustry, "Industry name") : undefined,
     Location: V.name(Location, "Location"),
     company_size: V.req(company_size, "Company size"),
     password: V.password(password),
@@ -83,14 +84,12 @@ function Employerregister({ open, onClose }) {
       : password !== confirmpassword
       ? "Passwords do not match."
       : undefined,
-    linkedinlink: V.url(linkedinlink, "LinkedIn link"),
+    linkedinlink: V.url(linkedinlink, "LinkedIn link", false),
     head_first_name: V.name(head_first_name, "HR first name"),
     head_last_name: V.name(head_last_name, "HR last name"),
     represent_mail: V.email(represent_mail, "HR email"),
     represent_number: V.mobile(represent_number, "HR mobile number"),
-    designation: V.name(designation, "Designation"),
     Pan: V.file(Pan, "PAN card"),
-    Gst: V.file(Gst, "GST certificate"),
     company_logo: V.file(company_logo, "company logo"),
     registration: V.file(registration, "registration certificate"),
   });
@@ -117,7 +116,7 @@ function Employerregister({ open, onClose }) {
       email: company_email.trim(),
       company_contact,
       company_size,
-      industry: Industry,
+      industry: Industry === "Other" ? otherIndustry.trim() : Industry,
       location: Location.trim(),
       gst_file: Gst,
       password,
@@ -128,7 +127,6 @@ function Employerregister({ open, onClose }) {
       head_last_name: head_last_name.trim(),
       head_email: represent_mail.trim(),
       head_contact: represent_number,
-      head_designation: designation.trim(),
       pan: Pan,
       registration_certificate: registration,
     };
@@ -153,6 +151,11 @@ function Employerregister({ open, onClose }) {
         // Errors stay on the form: under the field the server complained about,
         // or in the banner at the top when it is not about one field.
         const { fields } = parseServerError(error, SERVER_FIELDS, "company_email");
+        // when "other" is chosen, the industry error belongs under the typed field
+        if (fields.Industry && Industry === "Other") {
+          fields.otherIndustry = fields.Industry;
+          delete fields.Industry;
+        }
         if (Object.keys(fields).length) {
           setErrors((p) => ({ ...p, ...fields }));
           focusFirstError();
@@ -200,13 +203,14 @@ function Employerregister({ open, onClose }) {
               error={errors.company_contact} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegField label="Company Website" icon={I.web} hint="e.g. www.yourcompany.com"
+            <RegField label="Company Website (Optional)" icon={I.web} hint="e.g. www.yourcompany.com"
               value={company_website} onChange={chg(setCompanywebsite, "company_website")} onBlur={() => blur("company_website")}
               error={errors.company_website} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
             <RegSelect label="Industry" icon={I.work} hint="Industry your company works in"
-              value={Industry} onChange={chg(setIndustry, "Industry")}
+              value={Industry}
+              onChange={(e) => { setIndustry(e.target.value); clr("Industry"); if (e.target.value !== "Other") { setOtherIndustry(""); clr("otherIndustry"); } }}
               error={errors.Industry}>
               {industries.map((name) => (
                 <MenuItem key={name} value={name}>
@@ -215,6 +219,13 @@ function Employerregister({ open, onClose }) {
               ))}
             </RegSelect>
           </Grid>
+          {Industry === "Other" && (
+            <Grid item xs={12} sm={6} md={4}>
+              <RegField label="Other Industry" icon={I.work} hint="Type your industry"
+                value={otherIndustry} onChange={chg(setOtherIndustry, "otherIndustry")} onBlur={() => blur("otherIndustry")}
+                error={errors.otherIndustry} />
+            </Grid>
+          )}
           <Grid item xs={12} sm={6} md={4}>
             <RegField label="Location" icon={I.place} hint="City where the company is based"
               value={Location} onChange={chg(setLocation, "Location", clean.name)} onBlur={() => blur("Location")}
@@ -231,7 +242,7 @@ function Employerregister({ open, onClose }) {
             </RegSelect>
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegField label="LinkedIn Link" icon={I.web} hint="Company LinkedIn page URL"
+            <RegField label="LinkedIn Link (Optional)" icon={I.web} hint="Company LinkedIn page URL"
               value={linkedinlink} onChange={chg(setLinkedinlink, "linkedinlink")} onBlur={() => blur("linkedinlink")}
               error={errors.linkedinlink} />
           </Grid>
@@ -270,11 +281,6 @@ function Employerregister({ open, onClose }) {
               value={represent_number} onChange={chg(setRepresentNumber, "represent_number", clean.digits)} onBlur={() => blur("represent_number")}
               error={errors.represent_number} />
           </Grid>
-          <Grid item xs={12} sm={6} md={4}>
-            <RegField label="Designation" icon={I.badge} hint="HR representative's job title"
-              value={designation} onChange={chg(setDesignation, "designation", clean.name)} onBlur={() => blur("designation")}
-              error={errors.designation} />
-          </Grid>
 
           {/* Documents */}
           <Grid item xs={12} sm={6} md={4}>
@@ -282,7 +288,7 @@ function Employerregister({ open, onClose }) {
               value={company_logo} onChange={handleCompanylogo} error={errors.company_logo} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile label="GST Certificate" required hint="PDF, JPG or PNG" accept={DOC_TYPES}
+            <RegFile label="GST Certificate (Optional)" hint="PDF, JPG or PNG" accept={DOC_TYPES}
               value={Gst} onChange={(f) => { setGst(f); clr("Gst"); }} error={errors.Gst} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>

@@ -273,6 +273,20 @@ function Employeeregister({ open, onClose }) {
             V.date(x.endDate, "End date") ||
             (x.startDate && x.endDate && x.endDate <= x.startDate ? "End date must be after the start date." : undefined);
           e[`exp_${i}_employmentType`] = V.req(x.employmentType, "Employment type");
+
+          // a job must come after the studies: it cannot run at the same time as an education entry
+          if (!e[`exp_${i}_startDate`] && !e[`exp_${i}_endDate`]) {
+            const js = new Date(x.startDate), je = new Date(x.endDate);
+            const clash = educations.find((ed) => {
+              if (isRowEmpty(ed) || !ed.startDate || !ed.endDate) return false;
+              const es = new Date(ed.startDate), ee = new Date(ed.endDate);
+              return js < ee && je > es;
+            });
+            if (clash) {
+              const f = (d) => new Date(d).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+              e[`exp_${i}_startDate`] = `This job overlaps your education (${f(clash.startDate)} - ${f(clash.endDate)}). Work experience must start after your studies end.`;
+            }
+          }
         });
       }
     }
@@ -284,6 +298,10 @@ function Employeeregister({ open, onClose }) {
       e.disability = V.req(disability, "Disability type");
       e.languages = V.req(languages_known, "Languages");
       e.disabilityPct = V.percent(disabilitypercentage, "Disability percentage", false);
+    }
+    if (activeStep === 5) {
+      // the resume is mandatory - the account cannot be created without it
+      e.resume = !resumeFile ? "Please upload your resume (PDF) to continue." : undefined;
     }
     return e;
   };
@@ -330,9 +348,21 @@ function Employeeregister({ open, onClose }) {
   const addExperience = () => setExperienceList((l) => [...l, newExperience()]);
   const removeExperience = (index) => setExperienceList((l) => l.filter((_, i) => i !== index));
 
+  // java, Java and JAVA are the same skill: keep the first spelling typed, drop the rest
+  const dedupeSkills = (list) => {
+    const seen = new Set();
+    return list
+      .map((s) => String(s).trim().replace(/\s+/g, " "))
+      .filter((s) => {
+        const k = s.toLowerCase();
+        if (!s || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+  };
+
   const addSkills = (list) => {
-    const cleaned = list.map((s) => String(s).trim()).filter(Boolean);
-    setSelectedSkills((prev) => [...new Set([...prev, ...cleaned])]);
+    setSelectedSkills((prev) => dedupeSkills([...prev, ...list]));
     clr("skills");
   };
 
@@ -440,8 +470,10 @@ function Employeeregister({ open, onClose }) {
         const keys = Object.keys(fields);
         if (keys.length) {
           setErrors((p) => ({ ...p, ...fields }));
-          const target = Math.min(...keys.map(stepOfKey));
-          setActiveStep(target);
+          // stay where the person is if the error is on this step; only move
+          // to another step when that is the only place the bad input lives
+          const errSteps = keys.map(stepOfKey);
+          setActiveStep(errSteps.includes(activeStep) ? activeStep : Math.min(...errSteps));
           focusFirstError();
         }
       })
@@ -676,7 +708,7 @@ function Employeeregister({ open, onClose }) {
               forcePopupIcon={false}
               value={selectedSkills}
               onChange={(event, newValue) => {
-                setSelectedSkills([...new Set(newValue.map((s) => String(s).trim()).filter(Boolean))]);
+                setSelectedSkills(dedupeSkills(newValue));
                 clr("skills");
               }}
               renderTags={() => null}
@@ -761,8 +793,8 @@ function Employeeregister({ open, onClose }) {
         return (
           <div className="reg-step">
             <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Resume (PDF)</Typography>
+              <Grid item xs={12} className="reg-resume-field">
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Resume (PDF) <span style={{ color: "#d32f2f" }}>*</span></Typography>
                 <input
                   ref={pdfInputRef}
                   type="file"
@@ -785,7 +817,7 @@ function Employeeregister({ open, onClose }) {
                     </Button>
                   </Box>
                 )}
-                <Typography variant="caption" sx={{ display: "block", mt: 0.5, color: errors.resume ? "#d32f2f" : "text.secondary" }}>
+                <Typography variant="caption" className={errors.resume ? "reg-hint reg-hint-error" : "reg-hint"} role={errors.resume ? "alert" : undefined} sx={{ mt: 0.5 }}>
                   {errors.resume || "PDF only, up to 5 MB."}
                 </Typography>
               </Grid>

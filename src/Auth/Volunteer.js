@@ -89,7 +89,6 @@ function Volunteer({ open, onClose }) {
     qualification: V.req(qualification, "Qualification"),
     country: V.req(country, "Country"),
     state: V.req(state, "State"),
-    pan: V.file(pancard, "PAN card"),
     aadhaar: V.file(Adhar, "Aadhaar card"),
     resume: V.file(resume, "resume"),
     address: V.min(useraddress, "Address", 5),
@@ -136,7 +135,7 @@ function Volunteer({ open, onClose }) {
     formData.append("purpose", purpose.trim());
     formData.append("no_of_hours", no_of_hours);
     formData.append("aadhaar_card", Adhar);
-    formData.append("pan_card", pancard);
+    if (pancard) formData.append("pan_card", pancard);
     formData.append("resume", resume);
     axios
       .post(`${VOLUNTEER_REGISTER}`, formData, {
@@ -287,7 +286,7 @@ function Volunteer({ open, onClose }) {
 
           {/* Documents */}
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile label="PAN Card" required hint="PDF, JPG or PNG, max 5 MB" accept={DOC_TYPES}
+            <RegFile label="PAN Card (Optional)" hint="PDF, JPG or PNG, max 5 MB" accept={DOC_TYPES}
               value={pancard} onChange={pickDoc("pan", setPancard, DOC_TYPES, "PAN card")} error={errors.pan} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>

@@ -473,9 +473,9 @@ export default function Header() {
             skills and achieve your dreams.
           </p>
           <div className="hero-actions">
-            <button type="button" className="btn-gold" onClick={onhandleClick}>
+            <Link to="/alljobs" className="btn-gold" onClick={onhandleClick}>
               <SearchIcon /> Find Jobs Now <ArrowForwardIcon className="btn-arrow" />
-            </button>
+            </Link>
             <Link to="/" className="btn-outline">
               <PlayArrowIcon /> Watch Video
             </Link>

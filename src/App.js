@@ -47,11 +47,18 @@ import UploadResume from './components/Employee/uploadresume';
 import Onboarded from './components/Employee/onboarded';
 import Email from './Auth/emailsuccess';
 import Employers from "./components/admin/Employers";
+import { installViewOnlyGuard } from "./components/admin/viewAs";
+
 import Volunteers from "./components/admin/Volunteers";
 import Trainers from "./components/admin/Trainers";
 import EmployeeList from "./components/admin/employeelist";
 import OnboardCandidates from "./components/admin/OnboardCandidates";
 import PeopleAdded from "./components/admin/PeopleAdded";
+import WorkApprovals from "./components/admin/WorkApprovals";
+import BulkMail from "./components/admin/BulkMail";
+import VolunteerDashboard from "./components/employer/VolunteerDashboard";
+
+installViewOnlyGuard();
 const TRACKING_ID = 'G-3Z5SJGDL7N';
 
 ReactGA.initialize(TRACKING_ID);
@@ -89,12 +96,12 @@ export default function App() {
             <Route path="/applied" element={<Applied />} />
             <Route path="/shortlist" element={<Shortlist />} />
             <Route path="/uploadresume" element={<UploadResume />} />
+            <Route path="/onboard" element={<Onboarded />} />
             
           </Route>
 
           {/* Public pages */}
           <Route path="/" element={<Main />} />
-          <Route path="/onboard" element={<Onboarded />} />
           <Route path="/alljobs" element={<AllJobs />} />
           <Route path="/jobstatus" element={<Jobstatus />} />
           <Route path="/trainer" element={<Trainer />} />
@@ -111,6 +118,7 @@ export default function App() {
           <Route path="/verify" element={<VerifyOTP />} />
           <Route path="/volunteers" element={<Volunteers />} />
           <Route path="/trainers" element={<Trainers />} />
+          <Route path="/bulkmail" element={<BulkMail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/jobsapplied" element={<Jobsapplied />} />
@@ -128,6 +136,8 @@ export default function App() {
           <Route path="/email" element={<Email />} />
           <Route path="/employee" element={<EmployeeList />} />
           <Route path="/peopleadded" element={<PeopleAdded />} />
+          <Route path="/workapprovals" element={<WorkApprovals />} />
+          <Route path="/volunteerdashboard" element={<VolunteerDashboard />} />
         </Routes>
         <Footer />
       </div>

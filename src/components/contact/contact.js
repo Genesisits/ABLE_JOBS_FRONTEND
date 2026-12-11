@@ -144,7 +144,7 @@ export default function Contact() {
             <div className="ct-info">
                 <div className="ct-info-card">
                     <div className="ct-info-icon"><PinIcon /></div>
-                    <p>Opp. R.S Brothers, Ameerpet Telangana - 500073 Hyderabad</p>
+                    <p>5th Floor, Eureka Court Complex, D6, Srinagar Colony, Ammerpet, Yella Reddy Guda, Hyderabad, Telangana 500073</p>
                 </div>
                 <div className="ct-info-card">
                     <div className="ct-info-icon"><MailIcon /></div>

@@ -95,7 +95,7 @@ export default function RoleRoute({ role = "employer" }) {
             ? `This page can only be accessed by ${who}.`
             : `Please sign in with ${article} ${role} account to view this page.`}
         </p>
-        {!token && <Link to="/login">Go to sign in</Link>}
+        {!token && <Link to="/login" className="ajh-btn ajh-signin">Go to sign in</Link>}
       </Paper>
     </Layout>
   );

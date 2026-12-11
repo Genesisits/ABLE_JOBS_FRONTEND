@@ -1054,6 +1054,10 @@ background-color: rgb(19, 19, 141);
   box-shadow: 0 10px 30px rgba(0, 34, 85, 0.1);
   border: 1px solid #eef2f9;
 }
+
+.search-panel button{
+  width: 100%;
+}
 .home .search-row {
   display: grid;
   grid-template-columns: 1.35fr 1fr 1fr 1fr auto;

@@ -88,7 +88,6 @@ function Trainer({ open, onClose }) {
     skills: V.req(skills, "Skills"),
     availability: V.req(availability_of_work, "Availability"),
     qualification: V.req(qualification, "Qualification"),
-    pan: V.file(pancard, "PAN card"),
     aadhaar: V.file(Adhar, "Aadhaar card"),
     resume: V.file(resume, "resume"),
     address: V.min(useraddress, "Address", 5),
@@ -125,7 +124,7 @@ function Trainer({ open, onClose }) {
     formData.append("job_experience", experience);
     formData.append("skills", skills);
     formData.append("aadhaar_card", Adhar);
-    formData.append("pan_card", pancard);
+    if (pancard) formData.append("pan_card", pancard);
     formData.append("resume", resume);
     axios
       .post(`${TRAINER_REGISTER}`, formData, {
@@ -322,7 +321,7 @@ function Trainer({ open, onClose }) {
 
           {/* Documents */}
           <Grid item xs={12} sm={6} md={4}>
-            <RegFile label="PAN Card" required hint="PDF, JPG or PNG" accept={DOC_TYPES}
+            <RegFile label="PAN Card (Optional)" hint="PDF, JPG or PNG" accept={DOC_TYPES}
               value={pancard} onChange={(f) => { setPancard(f); clr("pan"); }} error={errors.pan} />
           </Grid>
           <Grid item xs={12} sm={6} md={4}>

@@ -16,6 +16,9 @@ import TableRow from "@mui/material/TableRow";
 import CircularProgress from "@mui/material/CircularProgress";
 import axios from "axios";
 import useDocumentViewer from "./DocumentViewer";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import { openDashboardAs } from "./viewAs";
+import { notify } from "../notify/Notify";
 // import "./jobs.css";
 // import Postajob from "./postajob";
 // import AppliedCandidatesDialog from "./Appliedcandidates";
@@ -37,6 +40,19 @@ export default function Trainers() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [rows, setData] = useState([]);
+  const [opening, setOpening] = useState(null); // code of the trainer whose dashboard is opening
+
+  // Admin opens this trainer's own dashboard (read-only)
+  const openAs = (row) => {
+    setOpening(row.code);
+    openDashboardAs({ userType: "trainer", code: row.code }).catch((err) => {
+      setOpening(null);
+      notify.error(
+        err?.response?.data?.error || "Could not open this trainer's dashboard.",
+        { title: "Dashboard" }
+      );
+    });
+  };
 
   useEffect(() => {
     // Fetch job data from API
@@ -103,6 +119,14 @@ export default function Trainers() {
                                   margin: "0",
                                 }}
                               >
+                                <button
+                                  type="button"
+                                  className="ajh-text-btn"
+                                  disabled={opening === row.code}
+                                  onClick={() => openAs(row)}
+                                >
+                                  <DashboardIcon fontSize="small" /> {opening === row.code ? "Opening..." : "Dashboard"}
+                                </button>
                                <button type="button" className="ajh-text-btn" onClick={() => openDoc(row.aadhaar_card, "Aadhaar Card")}>
                                   <img
                                     src={Aadhar}

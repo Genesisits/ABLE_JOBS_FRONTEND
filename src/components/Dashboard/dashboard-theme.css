@@ -363,3 +363,8 @@
 .ajh-text-btn:hover { background: #eef3ff; border-color: #b9c3ea; }
 .ajh-text-btn img, .ajh-text-btn svg { width: 18px; height: 18px; margin: 0; }
 .ajh-text-btn.off { color: #8a1c1c; }
+/* Links styled as buttons (e.g. "Go to sign in") */
+a.ajh-btn { text-decoration: none; }
+a.ajh-btn:hover { color: #fff; }
+a.ajh-btn.gold:hover { color: var(--ajh-navy-deep); }
+.ajh-signin { margin: 14px auto 0 !important; }

@@ -22,6 +22,9 @@ function Field({ label, error, children }) {
   );
 }
 
+const OTHER = "Other";
+const MAX_DISABILITIES = 5;
+
 const industries = [
   { id: "1", name: "IT and IT Services", abbreviation: "IT and IT Services" },
   {
@@ -209,6 +212,10 @@ const disabilities = [
   { id: "26", name: "Others", abbreviation: "Others" },
 ];
 
+const uniqueDisabilities = disabilities.filter(
+  (d, i, a) => a.findIndex((x) => x.name === d.name) === i
+);
+
 export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
   const [work_mode, setWorkmode] = useState("");
   const [company_name, setCompanyName] = useState("");
@@ -217,7 +224,9 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
   const [department, setDepartment] = useState("");
   const [industry, setindustry] = useState("");
   const [state, setState] = useState("");
-  const [disability, setdisability] = useState("");
+  const [disability, setdisability] = useState([]); // up to 5 selected types
+  const [deptOther, setDeptOther] = useState(false);
+  const [industryOther, setIndustryOther] = useState(false);
   const [companywebsite, setcompanywebsite] = useState("");
   const [experience_required, setExperiencerequired] = useState("");
   const [salary_offered, setSalary] = useState("");
@@ -249,10 +258,12 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
       setCompanyName(selectedJob.company_name);
       setJobrole(selectedJob.job_title);
       setDepartment(selectedJob.department);
+      setDeptOther(!!selectedJob.department && !departments.some((d) => d.abbreviation === selectedJob.department));
       setSalary(selectedJob.salary_offered);
       setLocation(selectedJob.location);
       setJobtype(selectedJob.employment_type);
       setindustry(selectedJob.industry);
+      setIndustryOther(!!selectedJob.industry && !industries.some((i) => i.abbreviation === selectedJob.industry));
       setState(selectedJob.state);
       setRTS(selectedJob.skills);
       setQualification(selectedJob.qualif);
@@ -261,7 +272,10 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
       setWorkmode(selectedJob.work_mode);
       setcompanywebsite(selectedJob.company_website);
       setQualification(selectedJob.qualification_required)
-      setdisability(selectedJob.disability_eligible);
+      setdisability(
+        String(selectedJob.disability_eligible || "")
+          .split(",").map((x) => x.trim()).filter(Boolean).slice(0, MAX_DISABILITIES)
+      );
       setNoticeperiod(selectedJob.notice_period);
       setJobdescription(selectedJob.description);
     } else {
@@ -281,7 +295,9 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
       setExperiencerequired("");
       setWorkmode("");
       setcompanywebsite("");
-      setdisability("");
+      setdisability([]);
+      setDeptOther(false);
+      setIndustryOther(false);
       setQualification("");
       setNoticeperiod("");
       setJobdescription("");
@@ -293,18 +309,18 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
     const req = (v, k, label) => { if (!String(v ?? "").trim()) e[k] = `${label} is required.`; };
     req(company_name, "company_name", "Company name");
     req(job_title, "job_title", "Job role");
-    req(department, "department", "Department");
+    req(department, "department", deptOther ? "Other department" : "Department");
     req(salary_offered, "salary_offered", "Salary");
     req(location, "location", "Location");
     req(employment_type, "employment_type", "Job type");
-    req(industry, "industry", "Industry");
+    req(industry, "industry", industryOther ? "Other industry" : "Industry");
     req(state, "state", "State");
     req(qualification_required, "qualification_required", "Qualification");
     req(number_of_positions, "number_of_positions", "Number of positions");
     req(experience_required, "experience_required", "Experience required");
     req(work_mode, "work_mode", "Work mode");
     req(companywebsite, "company_website", "Company website");
-    req(disability, "disability_eligible", "Disability type");
+    if (!disability.length) e.disability_eligible = "Select at least one disability type.";
     req(notice_period, "notice_period", "Notice period");
     req(description, "description", "Job description");
     req(skills, "skills", "Required technology stack");
@@ -329,7 +345,7 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
       description,
       salary_offered,
       department,
-      disability_eligible: disability,
+      disability_eligible: disability.join(", "),
       experience_required,
       company_website: companywebsite,
       number_of_positions,
@@ -429,12 +445,24 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
             <input type="text" placeholder="Job Role" value={job_title} onChange={(e) => { setJobrole(e.target.value); clr("job_title"); }} />
           </Field>
           <Field label="Department" error={errors.department}>
-            <select value={department} onChange={(e) => { setDepartment(e.target.value); clr("department"); }}>
+            <select
+              value={deptOther ? OTHER : department}
+              onChange={(e) => {
+                if (e.target.value === OTHER) { setDeptOther(true); setDepartment(""); }
+                else { setDeptOther(false); setDepartment(e.target.value); }
+                clr("department");
+              }}
+            >
               <option value="" disabled hidden>Select Department</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.abbreviation}>{d.name}</option>
               ))}
+              <option value={OTHER}>Other</option>
             </select>
+            {deptOther && (
+              <input type="text" placeholder="Enter department" style={{ marginTop: 8 }} value={department}
+                onChange={(e) => { setDepartment(e.target.value); clr("department"); }} />
+            )}
           </Field>
 
           <Field label="Salary" error={errors.salary_offered}>
@@ -456,12 +484,24 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
           </Field>
 
           <Field label="Industry" error={errors.industry}>
-            <select value={industry} onChange={(e) => { setindustry(e.target.value); clr("industry"); }}>
+            <select
+              value={industryOther ? OTHER : industry}
+              onChange={(e) => {
+                if (e.target.value === OTHER) { setIndustryOther(true); setindustry(""); }
+                else { setIndustryOther(false); setindustry(e.target.value); }
+                clr("industry");
+              }}
+            >
               <option value="" disabled hidden>Select Industry</option>
               {industries.map((i) => (
                 <option key={i.id} value={i.abbreviation}>{i.name}</option>
               ))}
+              <option value={OTHER}>Other</option>
             </select>
+            {industryOther && (
+              <input type="text" placeholder="Enter industry" style={{ marginTop: 8 }} value={industry}
+                onChange={(e) => { setindustry(e.target.value); clr("industry"); }} />
+            )}
           </Field>
           <Field label="State" error={errors.state}>
             <input type="text" placeholder="State" value={state} onChange={(e) => { setState(e.target.value); clr("state"); }} />
@@ -493,13 +533,34 @@ export default function Postajob({ modalIsOpen, closeModal, selectedJob }) {
           <Field label="Company Website" error={errors.company_website}>
             <input type="text" placeholder="https://www.companyname.com" value={companywebsite} onChange={(e) => { setcompanywebsite(e.target.value); clr("company_website"); }} />
           </Field>
-          <Field label="Disability Type" error={errors.disability_eligible}>
-            <select value={disability} onChange={(e) => { setdisability(e.target.value); clr("disability_eligible"); }}>
-              <option value="" disabled hidden>Disability Type</option>
-              {disabilities.map((d, idx) => (
-                <option key={`${d.id}-${idx}`} value={d.abbreviation}>{d.name}</option>
+          <Field label={`Disability Type (select up to ${MAX_DISABILITIES})`} error={errors.disability_eligible}>
+            <select
+              value=""
+              disabled={disability.length >= MAX_DISABILITIES}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v && !disability.includes(v) && disability.length < MAX_DISABILITIES) setdisability([...disability, v]);
+                clr("disability_eligible");
+              }}
+            >
+              <option value="" disabled hidden>
+                {disability.length >= MAX_DISABILITIES ? "Maximum 5 selected" : `Add disability type (${disability.length}/${MAX_DISABILITIES})`}
+              </option>
+              {uniqueDisabilities.filter((d) => !disability.includes(d.abbreviation)).map((d) => (
+                <option key={d.id + d.name} value={d.abbreviation}>{d.name}</option>
               ))}
             </select>
+            {disability.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                {disability.map((d) => (
+                  <span key={d} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 14, background: "#eef1f8", border: "1px solid #c9d1e6", fontSize: "0.8rem" }}>
+                    {d}
+                    <button type="button" aria-label={`Remove ${d}`} onClick={() => setdisability(disability.filter((x) => x !== d))}
+                      style={{ border: "none", background: "none", cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: 0 }}>×</button>
+                  </span>
+                ))}
+              </div>
+            )}
           </Field>
           <Field label="Notice Period" error={errors.notice_period}>
             <input type="text" placeholder="Notice Period" value={notice_period} onChange={(e) => { setNoticeperiod(e.target.value); clr("notice_period"); }} />

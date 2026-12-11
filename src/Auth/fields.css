@@ -481,3 +481,12 @@
 }
 .react-datepicker.reg-cal .reg-cal-head select option { color: #13235a; background: #fff; }
 .react-datepicker.reg-cal .reg-cal-head select option:disabled { color: #b9c2dc; }
+
+/* Resume step: label, upload button / file row and hint stack in one column */
+.reg-resume-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.reg-resume-field > .MuiBox-root { width: 100%; box-sizing: border-box; }

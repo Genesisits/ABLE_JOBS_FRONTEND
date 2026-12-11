@@ -172,7 +172,9 @@ export default function Header() {
       'is_employer',
       'is_admin',
       'is_trainer',
-      'is_volunteer'
+      'is_volunteer',
+      'admin_session_backup',
+      'view_as_name'
     ].forEach((k) => localStorage.removeItem(k));
 
     setIsLoggedIn(false);

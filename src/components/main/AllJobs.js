@@ -12,7 +12,8 @@ import BusinessIcon from "@mui/icons-material/Business";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import AccessibleIcon from "@mui/icons-material/Accessible";
 import BoltIcon from "@mui/icons-material/Bolt";
-import { GET_JOB } from "../../endpoints";
+import { GET_JOB, USER_PROFILE } from "../../endpoints";
+import { DISABILITY_OPTIONS, jobAcceptsDisability, jobDisabilities, matchDisabilityOption } from "./disabilities";
 import "./main.css";
 import "../ajhdash/dashboard-theme.css";
 import "./alljobs.css";
@@ -36,6 +37,8 @@ export default function AllJobs() {
   const [keyword, setKeyword] = useState("");
   const [where, setWhere] = useState("");
   const [type, setType] = useState("");
+  const [disability, setDisability] = useState("");
+  const [myDisability, setMyDisability] = useState(""); // from a signed-in job seeker's profile
   const [selectedJob, setSelectedJob] = useState(null);
 
   useEffect(() => {
@@ -52,6 +55,16 @@ export default function AllJobs() {
       })
       .catch((error) => console.error(error.response?.data || error))
       .finally(() => setLoading(false));
+  }, []);
+
+  // A signed-in job seeker can filter by the disability saved in their own profile
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    if (!token || localStorage.getItem("is_employee") !== "true") return;
+    axios
+      .get(USER_PROFILE, { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ data }) => setMyDisability(matchDisabilityOption(data?.user_profile?.disability)))
+      .catch(() => {});
   }, []);
 
   const locations = useMemo(
@@ -73,9 +86,9 @@ export default function AllJobs() {
           .some((v) => (v || "").toLowerCase().includes(k));
       const matchW = !w || place(job).toLowerCase().includes(w);
       const matchT = !type || job.employment_type === type;
-      return matchK && matchW && matchT;
+      return matchK && matchW && matchT && jobAcceptsDisability(job, disability);
     });
-  }, [jobs, keyword, where, type]);
+  }, [jobs, keyword, where, type, disability]);
 
   // keep the details pane in sync with the search results
   useEffect(() => {
@@ -84,11 +97,12 @@ export default function AllJobs() {
     }
   }, [visibleJobs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const hasFilters = keyword || where || type;
+  const hasFilters = keyword || where || type || disability;
   const clearAll = () => {
     setKeyword("");
     setWhere("");
     setType("");
+    setDisability("");
   };
 
   const selectJob = (job) => {
@@ -174,6 +188,14 @@ export default function AllJobs() {
             </select>
           </label>
 
+          <label className="ajh-field aj-field-dis">
+            <AccessibleIcon />
+            <select value={disability} onChange={(e) => setDisability(e.target.value)} aria-label="Disability type">
+              <option value="">Any disability</option>
+              {DISABILITY_OPTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </label>
+
           <button type="submit" className="ajh-btn">
             <SearchIcon /> Search
           </button>
@@ -182,7 +204,13 @@ export default function AllJobs() {
         <div className="aj-resultbar" aria-live="polite">
           <span>
             <b>{visibleJobs.length}</b> job{visibleJobs.length === 1 ? "" : "s"} found
+            {disability && <> for <b>{disability}</b></>}
           </span>
+          {myDisability && disability !== myDisability && (
+            <button type="button" className="aj-mine" onClick={() => setDisability(myDisability)}>
+              <AccessibleIcon fontSize="small" /> Show jobs for my disability ({myDisability})
+            </button>
+          )}
           {hasFilters && (
             <button type="button" className="aj-clear" onClick={clearAll}>
               <CloseIcon fontSize="small" /> Clear filters
@@ -213,6 +241,14 @@ export default function AllJobs() {
                     <PlaceIcon style={{ fontSize: 15 }} /> {place(j)}
                     {j.employment_type && <> &nbsp;•&nbsp; {j.employment_type}</>}
                   </span>
+                  {jobDisabilities(j).length > 0 && (
+                    <span className="aj-dis-chips">
+                      {jobDisabilities(j).slice(0, 2).map((d) => (
+                        <i key={d} className={disability && jobAcceptsDisability({ disability_eligible: d }, disability) ? "hit" : ""}>{d}</i>
+                      ))}
+                      {jobDisabilities(j).length > 2 && <i>+{jobDisabilities(j).length - 2}</i>}
+                    </span>
+                  )}
                 </span>
               </button>
             ))}
@@ -253,8 +289,18 @@ export default function AllJobs() {
                   <div><small>Experience</small><b>{job.experience_required || "—"}</b></div>
                   <div><small>Qualification</small><b>{job.qualification_required || "—"}</b></div>
                   <div><small>Positions</small><b>{job.number_of_positions || "—"}</b></div>
-                  <div><small>Disability eligible</small><b>{job.disability_eligible || "—"}</b></div>
                 </div>
+
+                {jobDisabilities(job).length > 0 && (
+                  <>
+                    <h4>Open to</h4>
+                    <div className="ajh-tags" style={{ marginTop: 0 }}>
+                      {jobDisabilities(job).map((d) => (
+                        <span className={`ajh-tag${disability && jobAcceptsDisability({ disability_eligible: d }, disability) ? " aj-hit" : ""}`} key={d}>{d}</span>
+                      ))}
+                    </div>
+                  </>
+                )}
 
                 {skillList(job).length > 0 && (
                   <>

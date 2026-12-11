@@ -37,8 +37,11 @@ export const V = {
     !v ? `${label} is required.` : !/^[6-9]\d{9}$/.test(v) ? `Enter a valid 10-digit ${label.toLowerCase()}.` : undefined,
   password: (v) =>
     !v ? "Password is required." : v.length < 6 ? "Password must be at least 6 characters." : undefined,
-  url: (v, label) =>
-    !String(v ?? "").trim() ? `${label} is required.` : !URL_RE.test(v.trim()) ? `Enter a valid ${label.toLowerCase()}.` : undefined,
+  // required = false -> may be left empty, but if something is typed it must be a valid link
+  url: (v, label, required = true) =>
+    !String(v ?? "").trim()
+      ? required ? `${label} is required.` : undefined
+      : !URL_RE.test(v.trim()) ? `Enter a valid ${label.toLowerCase()}.` : undefined,
   num: (v, label, min, max) =>
     v === "" || v == null
       ? `${label} is required.`

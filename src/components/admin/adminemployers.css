@@ -1,0 +1,220 @@
+/* Employer row buttons on /employers (Dashboard, PAN, Registration Certificate, GST) */
+
+/* the row that holds the four buttons */
+.emp-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+/* Shared look.
+   Also resets the site-wide `button { width: 20%; padding: 10px; font-size: 16px;
+   background: #2840b7; color: white }` rule from employer/jobs.css, which was
+   squeezing these buttons and making the text overflow. */
+.emp-actions .emp-btn.MuiButton-root {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: none;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* label text inside a button (the Registration Certificate one is wrapped in a Typography) */
+.emp-actions .emp-btn .emp-btn-text.MuiTypography-root {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Dashboard (filled) */
+.emp-actions .emp-btn-dashboard.MuiButton-root {
+  background: #2840b7;
+  color: #fff;
+  border: 1px solid #2840b7;
+}
+.emp-actions .emp-btn-dashboard.MuiButton-root:hover { background: #1f3290; }
+.emp-actions .emp-btn-dashboard.MuiButton-root.Mui-disabled {
+  background: #aab5e0;
+  border-color: #aab5e0;
+  color: #fff;
+}
+
+/* PAN (outlined, blue) */
+.emp-actions .emp-btn-pan.MuiButton-root {
+  color: #1976d2;
+  border: 1px solid #1976d2;
+}
+.emp-actions .emp-btn-pan.MuiButton-root:hover { background: #e8f1fb; }
+
+/* Registration Certificate (outlined, purple) */
+.emp-actions .emp-btn-reg.MuiButton-root {
+  color: #9c27b0;
+  border: 1px solid #9c27b0;
+}
+.emp-actions .emp-btn-reg.MuiButton-root:hover { background: #f6e9f9; }
+
+/* GST (outlined, green) */
+.emp-actions .emp-btn-gst.MuiButton-root {
+  color: #2e7d32;
+  border: 1px solid #2e7d32;
+}
+.emp-actions .emp-btn-gst.MuiButton-root:hover { background: #e8f4e9; }
+
+/* small screens: buttons drop under the company name */
+@media (max-width: 700px) {
+  .emp-actions {
+    justify-content: flex-start;
+    margin-left: 0;
+    margin-top: 8px;
+    width: 100%;
+  }
+}
+
+/* ===================== Employer Details card ===================== */
+.emp-card {
+  margin-bottom: 18px;
+  border: 1px solid #e3e8f5;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(11, 42, 111, 0.12);
+  overflow: hidden;
+}
+
+/* navy header with the orange swoosh on the right */
+.emp-card-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  background: linear-gradient(100deg, #0a2266 0%, #12338f 60%, #1b44b5 100%);
+  color: #fff;
+  overflow: hidden;
+}
+.emp-card-head::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -62px;
+  width: 270px;
+  height: 150px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb100, #ff7a00);
+  transform: rotate(-18deg);
+}
+.emp-card-head > * { position: relative; z-index: 1; }
+
+.emp-card-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.emp-card-head-icon .MuiSvgIcon-root { font-size: 26px; color: #fff; }
+
+.emp-card-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+}
+.emp-card-logo {
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* white body with a 4 column grid and thin dividers */
+.emp-card-body { padding: 6px 14px 14px; background: #fff; }
+.emp-grid-clip { overflow: hidden; }          /* hides the outer edge lines */
+.emp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 -1px -1px 0;
+}
+.emp-cell {
+  min-width: 0;
+  padding: 16px 20px;
+  border-right: 1px solid #e4e9f5;
+  border-bottom: 1px solid #e4e9f5;
+}
+.emp-cell-label {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7aa3;
+}
+.emp-cell-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0b1f55;
+  overflow-wrap: anywhere;
+}
+.emp-cell-strong .emp-cell-value { font-size: 18px; font-weight: 700; }
+
+.emp-ic { flex: 0 0 auto; width: 20px; height: 20px; color: #0b2a6f; }
+.emp-ic-linkedin  { color: #0a66c2; }
+.emp-ic-instagram { color: #d6249f; }
+.emp-ic-x         { color: #000; }
+.emp-ic-facebook  { color: #1877f2; }
+
+.emp-empty { color: #0b1f55; }
+.emp-link { color: inherit; text-decoration: none; }
+.emp-link:hover { color: #1b44b5; text-decoration: underline; }
+
+/* status pill */
+.emp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.emp-status-icon { width: 18px; height: 18px; }
+.emp-status-active  { background: #dcf5e4; color: #12803a; }
+.emp-status-pending { background: #fff1d6; color: #9a6200; }
+
+.emp-section-title.MuiTypography-root {
+  margin: 4px 0 8px 4px;
+  font-weight: 700;
+  color: #0b2a6f;
+}
+
+/* responsive: 3 / 2 / 1 columns */
+@media (max-width: 1200px) { .emp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px)  { .emp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px)  {
+  .emp-grid { grid-template-columns: minmax(0, 1fr); }
+  .emp-card-head { padding: 14px 16px; }
+  .emp-cell { padding: 12px 14px; }
+}

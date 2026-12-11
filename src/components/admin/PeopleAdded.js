@@ -63,7 +63,7 @@ export default function PeopleAdded() {
         <div className="pa-empty">
           <h2>Access restricted</h2>
           <p>{token ? "This page can only be accessed by admins." : "Please sign in with an admin account to view this page."}</p>
-          {!token && <Link to="/login">Go to sign in</Link>}
+          {!token && <Link to="/login" className="ajh-btn ajh-signin">Go to sign in</Link>}
         </div>
       </Layout>
     );

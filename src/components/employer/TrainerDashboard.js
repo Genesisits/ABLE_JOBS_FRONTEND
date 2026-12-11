@@ -6,17 +6,33 @@ import Paper from "@mui/material/Paper";
 import { CircularProgress } from "@mui/material";
 import Layout from "../sidenav/Layout";
 import { USER_PROFILE } from "../../endpoints";
+import WorkSection from "../work/WorkSection";
+import PersonIcon from "@mui/icons-material/Person";
+import CodeIcon from "@mui/icons-material/Code";
+import BadgeIcon from "@mui/icons-material/Badge";
+import SchoolIcon from "@mui/icons-material/School";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import StarIcon from "@mui/icons-material/Star";
+import PublicIcon from "@mui/icons-material/Public";
+import TranslateIcon from "@mui/icons-material/Translate";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import PhoneIcon from "@mui/icons-material/Phone";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import "./reports.css";
+import "./trainer-dashboard.css";
 
-const fields = [
-  { id: "training_subject", label: "Training Subject" },
-  { id: "qualification", label: "Qualification" },
-  { id: "experience", label: "Experience" },
-  { id: "skills", label: "Skills" },
-  { id: "languages_known", label: "Languages Known" },
-  { id: "availability_of_work", label: "Availability" },
-  { id: "mobile_number", label: "Mobile" },
-  { id: "address", label: "Address" },
+const LEFT = [
+  { id: "training_subject", label: "Training Subject", icon: <SchoolIcon /> },
+  { id: "qualification", label: "Qualification", icon: <EmojiEventsIcon /> },
+  { id: "experience", label: "Experience", icon: <StarIcon /> },
+];
+const RIGHT = [
+  { id: "skills", label: "Skills", icon: <PublicIcon /> },
+  { id: "languages_known", label: "Languages Known", icon: <TranslateIcon /> },
+  { id: "availability_of_work", label: "Availability", icon: <EventAvailableIcon /> },
+  { id: "mobile_number", label: "Mobile", icon: <PhoneIcon /> },
+  { id: "address", label: "Address", icon: <LocationOnIcon /> },
 ];
 
 /*
@@ -76,7 +92,7 @@ export default function TrainerDashboard() {
                 ? "This page can only be accessed by trainers."
                 : "Please sign in with a trainer account to view this page."}
             </p>
-            {!signedIn && <Link to="/login">Go to sign in</Link>}
+            {!signedIn && <Link to="/login" className="ajh-btn ajh-signin">Go to sign in</Link>}
           </Paper>
         </div>
       </Layout>
@@ -84,30 +100,50 @@ export default function TrainerDashboard() {
   }
 
   // 3) trainer: show the dashboard
+  const fullName = `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim();
+  const row = (f) => (
+    <div className="td-row" key={f.id}>
+      {f.icon}
+      <strong>{f.label}:</strong>
+      <span>{profile?.[f.id] || "-"}</span>
+    </div>
+  );
+
   return (
-    <Layout>
-      <div className="reports-page">
-        <h2 className="reports-title">
-          Welcome{profile?.first_name ? `, ${profile.first_name} ${profile.last_name || ""}` : ""}
-        </h2>
-        <div className="reports-cards">
-          <div className="report-card">
-            <div className="label">Role</div>
-            <div className="value" style={{ fontSize: 22 }}>Trainer</div>
+    <Layout
+      heroDark
+      hero={["Welcome,", fullName || "Trainer", "Your contribution helps build a more inclusive workplace."]}
+    >
+      <div className="td-page">
+        <div className="td-info">
+          <div className="td-info-card">
+            <span className="td-info-ico"><PersonIcon /></span>
+            <div><small>Role</small><b>Trainer</b></div>
           </div>
-          <div className="report-card">
-            <div className="label">Trainer Code</div>
-            <div className="value" style={{ fontSize: 22 }}>{profile?.code || "-"}</div>
+          <div className="td-info-card">
+            <span className="td-info-ico"><CodeIcon /></span>
+            <div><small>Trainer Code</small><b>{profile?.code || "-"}</b></div>
           </div>
         </div>
-        <Paper sx={{ p: 2, textAlign: "left" }}>
-          <h3 style={{ marginTop: 0 }}>Your Details</h3>
-          {fields.map((f) => (
-            <p key={f.id} style={{ margin: "6px 0" }}>
-              <strong>{f.label}:</strong> {profile?.[f.id] || "-"}
-            </p>
-          ))}
-        </Paper>
+
+        <section className="td-section">
+          <div className="td-tabhead">
+            <span className="td-tab"><BadgeIcon /> Your Details</span>
+            <span className="td-line" />
+          </div>
+          <div className="td-details">
+            <div className="td-col">{LEFT.map(row)}</div>
+            <div className="td-col">{RIGHT.map(row)}</div>
+          </div>
+        </section>
+
+        <section className="td-section flat td-work">
+          <div className="td-tabhead">
+            <span className="td-tab"><WorkOutlineIcon /> My Work</span>
+            <span className="td-line" />
+          </div>
+          <div style={{ marginTop: 14 }}><WorkSection role="Trainer" /></div>
+        </section>
       </div>
     </Layout>
   );

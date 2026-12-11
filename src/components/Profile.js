@@ -24,6 +24,28 @@ import {
   PROFILE_UPDATE_IMAGE,
 } from "../endpoints";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import EditNoteIcon from "@mui/icons-material/EditNote";
+import ContactPhoneIcon from "@mui/icons-material/ContactPhone";
+import PublicIcon from "@mui/icons-material/Public";
+import PlaceIcon from "@mui/icons-material/Place";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import WorkIcon from "@mui/icons-material/Work";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import AccessibleIcon from "@mui/icons-material/Accessible";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import LanguageIcon from "@mui/icons-material/Language";
+import BlockIcon from "@mui/icons-material/Block";
+import StarIcon from "@mui/icons-material/Star";
+import DescriptionIcon from "@mui/icons-material/Description";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import EmailIcon from "@mui/icons-material/Email";
+import BusinessIcon from "@mui/icons-material/Business";
+import PersonIcon from "@mui/icons-material/Person";
+import BadgeIcon from "@mui/icons-material/Badge";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import "./profile-redesign.css";
 import {
   EMPLOYEE_FIELDS,
   EMPLOYER_FIELDS,
@@ -120,6 +142,51 @@ const FORMS = {
   Trainer: { fields: TRAINER_FIELDS, form: TRAINER_FORM, view: TRAINER_VIEW, extra: ["willing_to_relocate"] },
   Volunteer: { fields: VOLUNTEER_FIELDS, form: VOLUNTEER_FORM, view: VOLUNTEER_VIEW, extra: [] },
 };
+
+/* Rows shown on the profile card: { label, value, icon, link?, text? } */
+const ICON = {
+  mobile: <ContactPhoneIcon />, country: <PublicIcon />, state: <PlaceIcon />, address: <LocationOnIcon />,
+  skills: <WorkIcon />, avail: <EventAvailableIcon />, disability: <AccessibleIcon />, exp: <EmojiEventsIcon />,
+  lang: <LanguageIcon />, relocate: <BlockIcon />, qual: <StarIcon />, resume: <DescriptionIcon />,
+};
+function buildRows(type, u) {
+  const R = (label, icon, value, extra = {}) => ({ label, icon, value, ...extra });
+  if (type === "Employee")
+    return [
+      R("Mobile Number", ICON.mobile, u.mobile_number), R("Country", ICON.country, u.country),
+      R("State", ICON.state, u.state), R("Address", ICON.address, u.address), R("Skills", ICON.skills, u.skills),
+      R("Availability", ICON.avail, u.availability_of_work), R("Disability", ICON.disability, u.disability),
+      R("Job Experiences", ICON.exp, u.job_experiences), R("Languages Known", ICON.lang, u.languages_known),
+      R("Willing to Relocate", ICON.relocate, u.willing_to_relocate === true ? "Yes" : "No"),
+    ];
+  if (type === "Employer")
+    return [
+      R("Email", <EmailIcon />, u.email), R("Contact", ICON.mobile, u.company_contact),
+      R("Industry", <BusinessIcon />, u.industry), R("Location", ICON.address, u.location),
+      R("Website", <PublicIcon />, u.company_website, { link: u.company_website }),
+      R("HR First Name", <PersonIcon />, u.head_first_name), R("HR Last Name", <PersonIcon />, u.head_last_name),
+      R("HR Designation", <BadgeIcon />, u.head_designation), R("HR Contact", ICON.mobile, u.head_contact),
+      R("LinkedIn", <LinkedInIcon />, u.linkedinlink, { link: u.linkedinlink }),
+    ];
+  if (type === "Trainer")
+    return [
+      R("Mobile Number", ICON.mobile, u.mobile_number), R("State", ICON.state, u.state),
+      R("Address", ICON.address, u.address), R("Qualification", ICON.qual, u.qualification),
+      R("Experience", ICON.exp, years(u.experience)),
+      R("Skills", ICON.skills, u.skills), R("Languages Known", ICON.lang, u.languages_known),
+      R("Availability", ICON.avail, u.availability_of_work), R("Willing to Relocate", ICON.relocate, yesNo(u.willing_to_relocate)),
+      ...(u.resume ? [R("Resume", ICON.resume, "View resume", { link: u.resume })] : []),
+    ];
+  if (type === "Volunteer")
+    return [
+      R("Mobile Number", ICON.mobile, u.mobile_number), R("State", ICON.state, u.state),
+      R("Address", ICON.address, u.address), R("Qualification", ICON.qual, u.qualification),
+      R("Hours Available", <ScheduleIcon />, u.no_of_hours ? `${u.no_of_hours} hour${Number(u.no_of_hours) === 1 ? "" : "s"}` : ""),
+      R("Purpose", <FavoriteIcon />, u.purpose),
+      ...(u.resume ? [R("Resume", ICON.resume, "View resume", { link: u.resume })] : []),
+    ];
+  return [];
+}
 
 const Profile = () => {
   const [userType, setUserType] = useState("");
@@ -404,9 +471,9 @@ const Profile = () => {
   }
 
   return (
-    <Layout>
+    <Layout heroDark hero={["My", "Profile", "Your profile details are displayed below."]}>
       <div className="profile-container">
-        <div className="profile-card">
+        <div className="profile-card pf-card">
           <div className="profile-image-container">
             <img
               className="profile-image"
@@ -443,158 +510,37 @@ const Profile = () => {
             message={snackbar.message}
             onClose={handleCloseSnackbar}
           />
-          {userType === "Employee" && (
-            <>
-              <h2 className="profile-name">{`${user.first_name} ${user.last_name}`}</h2>
-              <div style={{ display: "flex" }}>
-                <div className="profile-info">
-                  <div className="info-item">
-                    <span className="info-label">Mobile Number:</span>
-                    <span className="info-value">{user.mobile_number}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Country:</span>
-                    <span className="info-value">{user.country}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">State:</span>
-                    <span className="info-value">{user.state}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Address:</span>
-                    <span className="info-value">{user.address}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Skills:</span>
-                    <span className="info-value">{user.skills}</span>
-                  </div>
+          <h2 className="profile-name">
+            {userType === "Employer" ? user.company_name : `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()}
+          </h2>
+          <span className="profile-name-line" />
+          {(() => {
+            const rows = buildRows(userType, user);
+            const half = Math.ceil(rows.length / 2);
+            const cell = (r) => {
+              const empty = r.value === "" || r.value == null;
+              return (
+                <div className="pf-row" key={r.label}>
+                  <span className="pf-ico">{r.icon}</span>
+                  <span className="pf-label">{r.label}:</span>
+                  <span className="pf-value">
+                    {empty ? "—" : r.link ? (
+                      <a href={r.link} target="_blank" rel="noopener noreferrer">{r.value} <OpenInNewIcon fontSize="inherit" /></a>
+                    ) : r.value}
+                  </span>
                 </div>
-                <div className="profile-info1">
-                  <div className="info-item">
-                    <span className="info-label">Availability of Work:</span>
-                    <span className="info-value">
-                      {user.availability_of_work}
-                    </span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Disability:</span>
-                    <span className="info-value">{user.disability}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Job Experiences:</span>
-                    <span className="info-value">{user.job_experiences}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Languages Known:</span>
-                    <span className="info-value">{user.languages_known}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">willing to relocate:</span>
-                    <span className="info-value">
-                      {user.willing_to_relocate === true ? "Yes" : "No"}
-                    </span>
-                  </div>
-                </div>
+              );
+            };
+            return (
+              <div className="pf-grid">
+                <div className="pf-col">{rows.slice(0, half).map(cell)}</div>
+                <div className="pf-col">{rows.slice(half).map(cell)}</div>
               </div>
-            </>
-          )}
-
-          {userType === "Employer" && (
-            <>
-              <h2 className="profile-name">{user.company_name}</h2>
-              <div style={{ display: "flex" }}>
-                <div className="profile-info">
-                  <div className="info-item">
-                    <span className="info-label">Email:</span>
-                    <span className="info-value">{user.email}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Contact:</span>
-                    <span className="info-value">{user.company_contact}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Industry:</span>
-                    <span className="info-value">{user.industry}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Location:</span>
-                    <span className="info-value">{user.location}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Website:</span>
-                    <span className="info-value">
-                      <a
-                        href={user.company_website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {user.company_website}
-                      </a>
-                    </span>
-                  </div>
-                </div>
-                <div className="profile-info1">
-                  <div className="info-item">
-                    <span className="info-label">Hr FirstName:</span>
-                    <span className="info-value">{user.head_first_name}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Hr LastName:</span>
-                    <span className="info-value">{user.head_last_name}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Hr Designation:</span>
-                    <span className="info-value">{user.head_designation}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Hr Contact:</span>
-                    <span className="info-value">{user.head_contact}</span>
-                  </div>
-                  <div className="info-item">
-                    <span className="info-label">Linkedin Link:</span>
-                    <span className="info-value">
-                      <a
-                        href={user.linkedinlink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {user.linkedinlink}
-                      </a>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {FORMS[userType] && (
-            <>
-              <h2 className="profile-name">{`${user.first_name ?? ""} ${user.last_name ?? ""}`}</h2>
-              <div className="profile-info" style={{ width: "100%" }}>
-                {FORMS[userType].view.map(([label, key, fmt]) => {
-                  const raw = user[key];
-                  const shown = fmt ? fmt(raw) : raw;
-                  return (
-                    <div className="info-item" key={key}>
-                      <span className="info-label">{label}:</span>
-                      <span className="info-value">{shown === "" || shown == null ? "—" : shown}</span>
-                    </div>
-                  );
-                })}
-                {user.resume && (
-                  <div className="info-item">
-                    <span className="info-label">Resume:</span>
-                    <span className="info-value">
-                      <a href={user.resume} target="_blank" rel="noopener noreferrer">View resume</a>
-                    </span>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+            );
+          })()}
 
           <button className="edit-button" onClick={handleDialogOpen}>
-            Edit Profile
+            <EditNoteIcon /> Edit Profile
           </button>
         </div>
       </div>

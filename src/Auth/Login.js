@@ -98,7 +98,7 @@ function Login() {
             navigate("/trainerdashboard");
           } else if (user_role === "Volunteer") {
             localStorage.setItem("is_volunteer", "true");
-            navigate("/");
+            navigate("/volunteerdashboard");
           } else if (user_role === "Admin") {
             localStorage.setItem("is_admin", "true");
             navigate("/dashboard");

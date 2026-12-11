@@ -110,7 +110,8 @@ export default function Footer() {
               </li>
               <li>
                 <PlaceIcon fontSize="small" />
-                <span>Hyderabad, Telangana, India</span>
+                <span>5th Floor, Eureka Court Complex, D6, Srinagar Colony, Ammerpet, 
+                 Yella Reddy Guda, Hyderabad, Telangana 500073</span>
               </li>
             </ul>
             <Link to="/contact" className="ajf-cta">Contact Support</Link>

@@ -12,7 +12,9 @@ import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import SportsGymnasticsIcon from "@mui/icons-material/SportsGymnastics";
 import CorporateFareIcon from "@mui/icons-material/CorporateFare";
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import useRole from "../ajhdash/useRole";
+import { VIEW_AS_KEYS } from "../admin/viewAs";
 import sideMark from "../../images/dash-side-mark.png";
 import "../ajhdash/dashboard-theme.css";
 
@@ -28,6 +30,9 @@ const EMPLOYER_MENU = [
   ["Shortlisted", "/shortlisted", <PersonSearchIcon />],
   ["Reports", "/reports", <AssessmentIcon />],
 ];
+const VOLUNTEER_MENU = [
+  ["Volunteer Dashboard", "/volunteerdashboard", <DashboardIcon />],
+];
 const TRAINER_MENU = [
   ["Trainer Dashboard", "/trainerdashboard", <DashboardIcon />],
   ["Profile", "/profile", <PeopleAltIcon />],
@@ -39,14 +44,17 @@ const ADMIN_MENU = [
   ["Employers", "/employers", <CorporateFareIcon />],
   ["Volunteers", "/volunteers", <VolunteerActivismIcon />],
   ["Trainers", "/trainers", <SportsGymnasticsIcon />],
+  ["Work & Medals", "/workapprovals", <AssessmentIcon />],
+  ["Send Email", "/bulkmail", <MailOutlineIcon />],
 ];
 
 export default function Sidenav({ hideLogout = false }) {
   const navigate = useNavigate();
-  const { pathname, isEmployee, isEmployer, isTrainer, isAdmin } = useRole();
+  const { pathname, isEmployee, isEmployer, isTrainer, isVolunteer, isAdmin } = useRole();
 
   const menu = isEmployee ? EMPLOYEE_MENU
     : isTrainer ? TRAINER_MENU
+    : isVolunteer ? VOLUNTEER_MENU
     : isEmployer ? EMPLOYER_MENU
     : isAdmin ? ADMIN_MENU : [];
 
@@ -57,7 +65,7 @@ export default function Sidenav({ hideLogout = false }) {
   }, [pathname]);
 
   const handleLogout = () => {
-    ["access_token", "refresh_token", "is_employee", "is_employer", "is_admin", "is_trainer", "is_volunteer"]
+    ["access_token", "refresh_token", "is_employee", "is_employer", "is_admin", "is_trainer", "is_volunteer", ...VIEW_AS_KEYS]
       .forEach((k) => localStorage.removeItem(k));
     navigate("/login");
     window.location.reload();
