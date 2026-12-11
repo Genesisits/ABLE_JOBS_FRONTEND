@@ -71,7 +71,7 @@ const departments = [
 ];
 
 const industries = [
-  { id: "1", name: "IT and IT Services", abbreviation: "IT and IT Services" },
+  { id: "1", name: "IT and ITE Services", abbreviation: "IT and ITE Services" },
   {
     id: "1",
     name: "Banking, Financial Service, and Insurance",
@@ -237,7 +237,7 @@ const featureItems = [
 const categoryItems = [
   {
     icon: <LaptopMacIcon />, label: "IT & Software", color: "#6b3df0",
-    match: ["it and it services", "it & information", "information security", "software", "developer", "data science", "ui, ux", "web", "cloud", "devops"],
+    match: ["it and ite services", "it & information", "information security", "software", "developer", "data science", "ui, ux", "web", "cloud", "devops"],
   },
   {
     icon: <BarChartIcon />, label: "Banking & Finance", color: "#1f6fd6",

@@ -9,7 +9,7 @@ import { RegDialogTitle, RegField, RegSelect, RegPassword, RegFile, I, useIsMobi
 import { V, clean, useFieldErrors, parseServerError, focusFirstError } from "./validation";
 
 const industries = [
-  "IT and IT Services",
+  "IT and ITE Services",
   "Banking, Financial Service, and Insurance",
   "Retail and E-Commerce",
   "FinTech",

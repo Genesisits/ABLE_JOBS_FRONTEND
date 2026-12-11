@@ -56,6 +56,7 @@ export default function BulkMail() {
   const [sending, setSending] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
   const [failed, setFailed] = useState([]);
+  const [sentTo, setSentTo] = useState([]);
   const [, bump] = useState(0);
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export default function BulkMail() {
   const count = (kind) => people.filter((p) => p.user_type === kind).length;
   const inAudience = useMemo(() => {
     if (audience === "all" || audience === "selected") return people;
-    const kind = { trainers: "Trainer", volunteers: "Volunteer", employers: "Employer" }[audience];
+    const kind = { trainers: "Trainer", volunteers: "Volunteer", employers: "Employer", employees: "Employee" }[audience];
     return people.filter((p) => p.user_type === kind);
   }, [people, audience]);
   const visible = useMemo(() => {
@@ -128,6 +129,7 @@ export default function BulkMail() {
     e.preventDefault();
     setMsg({ type: "", text: "" });
     setFailed([]);
+    setSentTo([]);
     const html = editor.current ? editor.current.innerHTML : "";
     const text = editor.current ? editor.current.innerText.trim() : "";
     if (!subject.trim() || !text) return setMsg({ type: "err", text: "Please enter a subject and a message." });
@@ -146,6 +148,7 @@ export default function BulkMail() {
       .then((r) => {
         setMsg({ type: r.data.failed_count ? "err" : "ok", text: r.data.message });
         setFailed(r.data.failed || []);
+        setSentTo(r.data.recipients || []);
         if (!r.data.failed_count) {
           setSubject(""); setFiles([]); setPicked(new Set());
           if (editor.current) editor.current.innerHTML = "";
@@ -161,6 +164,7 @@ export default function BulkMail() {
     ["trainers", `Trainers (${count("Trainer")})`],
     ["volunteers", `Volunteers (${count("Volunteer")})`],
     ["employers", `Employers (${count("Employer")})`],
+    ["employees", `Job Seekers (${count("Employee")})`],
   ];
   const empty = !editor.current || !editor.current.innerText.trim();
 
@@ -194,7 +198,7 @@ export default function BulkMail() {
                 <div className="bm-pick">
                   <div className="bm-pick-top">
                     <div className="bm-tabs" role="tablist">
-                      {[["all", "All", people.length], ["Trainer", "Trainers", count("Trainer")], ["Volunteer", "Volunteers", count("Volunteer")], ["Employer", "Employers", count("Employer")]].map(([v, l, n]) => (
+                      {[["all", "All", people.length], ["Trainer", "Trainers", count("Trainer")], ["Volunteer", "Volunteers", count("Volunteer")], ["Employer", "Employers", count("Employer")], ["Employee", "Job Seekers", count("Employee")]].map(([v, l, n]) => (
                         <button type="button" role="tab" aria-selected={tab === v} key={v} className={tab === v ? "on" : ""} onClick={() => setTab(v)}>{l} <b>{n}</b></button>
                       ))}
                     </div>
@@ -293,6 +297,14 @@ export default function BulkMail() {
               )}
 
               {msg.text && <div className={`bm-msg ${msg.type}`} role="alert"><span className="bm-dot">{msg.type === "ok" ? "✓" : "!"}</span>{msg.text}</div>}
+              {sentTo.length > 0 && (
+                <div style={{ marginTop: 12 }}>
+                  <strong>Sent to ({sentTo.length}):</strong>
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18, maxHeight: 180, overflowY: "auto" }}>
+                    {sentTo.map((r) => <li key={r.code}>{r.name} ({r.user_type}) – {r.email}</li>)}
+                  </ul>
+                </div>
+              )}
               {failed.length > 0 && <ul className="bm-failed">{failed.map((f) => <li key={f.code}>{f.email}: {f.error}</li>)}</ul>}
 
               <div className="bm-actions">

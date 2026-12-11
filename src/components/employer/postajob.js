@@ -26,7 +26,7 @@ const OTHER = "Other";
 const MAX_DISABILITIES = 5;
 
 const industries = [
-  { id: "1", name: "IT and IT Services", abbreviation: "IT and IT Services" },
+  { id: "1", name: "IT and ITE Services", abbreviation: "IT and ITE Services" },
   {
     id: "2",
     name: "Banking, Financial Service, and Insurance",
